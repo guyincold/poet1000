@@ -56,6 +56,10 @@
       </nav>
 
       <div class="bar-actions">
+        <button type="button" class="icon-btn bar-search-btn" id="bar-search-btn" title="搜索名句、篇名、作者" aria-label="搜索诗词" aria-expanded="false" aria-controls="search-popover">
+          <svg class="ico"><use href="#i-search"/></svg>
+          <span class="bar-search-dot" id="bar-search-dot" aria-hidden="true" hidden></span>
+        </button>
         <button type="button" class="icon-text-btn" id="bar-random" title="随机偶遇一首（抽签）">
           <svg class="ico"><use href="#i-dice"/></svg><span class="hide-sm">偶得</span>
         </button>
@@ -69,6 +73,21 @@
       </div>
     </div>
   </header>
+
+  <!-- 窄屏悬浮搜索框（点右上角放大镜展开，不常驻页面） -->
+  <div class="search-popover-mask" id="search-popover-mask" hidden></div>
+  <div class="search-popover" id="search-popover" hidden>
+    <div class="search-popover-panel" role="dialog" aria-label="搜索诗词">
+      <div class="search-popover-body" id="search-popover-body"></div>
+      <div class="search-popover-foot">
+        <span class="search-popover-hint" id="search-popover-hint">输入名句、篇名或作者</span>
+        <div class="search-popover-actions">
+          <button type="button" class="mini-btn" id="search-popover-clear">清空</button>
+          <button type="button" class="search-done-btn" id="search-popover-done">完成</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <main id="top">
     <!-- 卷首 -->
@@ -336,6 +355,18 @@
               </select>
             </div>
           </div>
+
+          <!-- 窄屏收纳区：视图切换与名次直达移入展开的筛选面板内 -->
+          <div class="mobile-filter-extras" id="mobile-filter-extras" hidden>
+            <div class="mobile-extra-row">
+              <span class="filter-label">视图</span>
+              <div class="mobile-slot" id="mobile-view-slot"></div>
+            </div>
+            <div class="mobile-extra-row">
+              <span class="filter-label">直达</span>
+              <div class="mobile-slot" id="mobile-jump-slot"></div>
+            </div>
+          </div>
         </div>
 
         <!-- 当前状态与操作条 -->
@@ -345,7 +376,7 @@
             <span class="active-filters" id="active-filters"></span>
           </div>
           <div class="result-tools">
-            <button type="button" class="mini-btn toolbar-filter-btn" id="toolbar-filter-toggle" title="展开或收起筛选条件">
+            <button type="button" class="mini-btn toolbar-filter-btn" id="toolbar-filter-toggle" title="展开或收起筛选条件" aria-expanded="false">
               <svg class="ico"><use href="#i-filter"/></svg><span>筛选</span>
             </button>
             <div class="jump-box">

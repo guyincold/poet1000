@@ -179,6 +179,10 @@
     search: $('search-input'),
     searchClear: $('search-clear'),
     searchKbd: document.querySelector('.search-kbd'),
+    barSearchBtn: $('bar-search-btn'),
+    barSearchDot: $('bar-search-dot'),
+    searchPopover: $('search-popover'),
+    searchPopoverMask: $('search-popover-mask'),
     eraChips: $('era-chips'),
     themeSelect: $('theme-select'),
     resultText: $('result-count-text'),
@@ -393,21 +397,46 @@
     els.searchClear.hidden = !state.q;
     els.searchKbd.style.display = state.q ? 'none' : '';
 
-    // Active filter tags (author / theme)
+    // Active filter tags (search / author / theme)
     let tagsHtml = '';
+    if (state.q) {
+      const qShort = state.q.length > 12 ? state.q.slice(0, 12) + '…' : state.q;
+      tagsHtml += `<button type="button" class="active-filter-tag" data-clear="q" title="点击清除搜索词">搜索：${esc(qShort)} ✕</button>`;
+    }
     if (state.author) tagsHtml += `<button type="button" class="active-filter-tag" data-clear="author" title="点击取消作者筛选">作者：${esc(state.author)} ✕</button>`;
     if (state.theme) tagsHtml += `<button type="button" class="active-filter-tag" data-clear="theme" title="点击取消题材筛选">题材：${esc(state.theme)} ✕</button>`;
     els.activeFilters.innerHTML = tagsHtml;
 
     els.resetBtn.hidden = !hasActiveFilters();
 
+    // 放大镜按钮的搜索状态提示
+    if (els.barSearchBtn) {
+      els.barSearchBtn.classList.toggle('has-query', Boolean(state.q));
+      els.barSearchBtn.setAttribute('aria-label', state.q ? `搜索诗词（当前搜索：${state.q}）` : '搜索诗词');
+    }
+    if (els.barSearchDot) els.barSearchDot.hidden = !state.q;
+    const popHint = $('search-popover-hint');
+    if (popHint) {
+      popHint.textContent = state.q
+        ? `筛出 ${state.filtered.length} 首 · 点「完成」查看`
+        : '搜名句、篇名或作者；输入名次回车直达';
+    }
+
     // Fav count
     els.favCount.textContent = String(state.favorites.size);
     els.favCount.classList.toggle('nonzero', state.favorites.size > 0);
     els.barFavState = state.special === 'fav';
 
-    // Toolbar collapsed class
+    // Toolbar collapsed class & 筛选按钮文案
     els.toolbar.classList.toggle('filters-collapsed', state.filtersCollapsed);
+    const ftBtn = $('toolbar-filter-toggle');
+    if (ftBtn) {
+      ftBtn.setAttribute('aria-expanded', state.filtersCollapsed ? 'false' : 'true');
+      const lbl = ftBtn.querySelector('span');
+      if (lbl) lbl.textContent = state.filtersCollapsed ? '筛选' : '收起';
+    }
+    const feBtn = $('filter-expand');
+    if (feBtn) feBtn.setAttribute('aria-expanded', state.filtersCollapsed ? 'false' : 'true');
   }
 
   /* ---------------- 卡片渲染 ---------------- */
@@ -558,6 +587,80 @@
         window.scrollTo({ top, behavior: 'smooth' });
       }
     }
+  }
+
+  /* ---------------- 窄屏放大镜搜索弹层与响应式归位 ---------------- */
+  const compactMedia = window.matchMedia ? window.matchMedia('(max-width: 860px)') : null;
+  let searchPopoverOpen = false;
+
+  function isCompactLayout() {
+    return compactMedia ? compactMedia.matches : window.innerWidth <= 860;
+  }
+
+  function syncResponsivePlacement() {
+    const compact = isCompactLayout();
+    const toolbarRowMain = document.querySelector('#toolbar .toolbar-row-main');
+    const resultTools = document.querySelector('#toolbar .result-tools');
+    const searchWrapEl = document.querySelector('#toolbar .search-wrap') || document.querySelector('#search-popover .search-wrap');
+    const viewSwitchEl = toolbarRowMain.querySelector('.view-switch') || $('mobile-view-slot').querySelector('.view-switch');
+    const jumpBoxEl = resultTools.querySelector('.jump-box') || $('mobile-jump-slot').querySelector('.jump-box');
+    const popoverBody = $('search-popover-body');
+    const extras = $('mobile-filter-extras');
+
+    if (compact) {
+      if (searchWrapEl.parentElement !== popoverBody) popoverBody.appendChild(searchWrapEl);
+      if (viewSwitchEl.parentElement !== $('mobile-view-slot')) $('mobile-view-slot').appendChild(viewSwitchEl);
+      if (jumpBoxEl.parentElement !== $('mobile-jump-slot')) $('mobile-jump-slot').appendChild(jumpBoxEl);
+      extras.hidden = false;
+    } else {
+      if (searchPopoverOpen) closeSearchPopover({ scrollToResults: false });
+      if (viewSwitchEl.parentElement !== toolbarRowMain) toolbarRowMain.appendChild(viewSwitchEl);
+      if (searchWrapEl.parentElement !== toolbarRowMain) toolbarRowMain.insertBefore(searchWrapEl, viewSwitchEl);
+      if (jumpBoxEl.parentElement !== resultTools) resultTools.insertBefore(jumpBoxEl, els.resetBtn);
+      extras.hidden = true;
+    }
+  }
+
+  function scrollToCatalogTop() {
+    const barH = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--bar-h'), 10) || 56;
+    const top = Math.max(0, els.catalog.getBoundingClientRect().top + window.scrollY - barH - 12);
+    window.scrollTo({ top, behavior: 'smooth' });
+  }
+
+  function openSearchPopover() {
+    if (!isCompactLayout()) {
+      els.toolbar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      els.search.focus({ preventScroll: true });
+      return;
+    }
+    syncResponsivePlacement();
+    searchPopoverOpen = true;
+    els.searchPopover.hidden = false;
+    els.searchPopoverMask.hidden = false;
+    els.barSearchBtn.setAttribute('aria-expanded', 'true');
+    els.barSearchBtn.classList.add('active');
+    applyFilters({ scroll: false });
+    setTimeout(() => {
+      if (!searchPopoverOpen) return;
+      try {
+        els.search.focus({ preventScroll: true });
+        const len = els.search.value.length;
+        els.search.setSelectionRange(len, len);
+      } catch (e) {}
+    }, 30);
+  }
+
+  function closeSearchPopover(opts = {}) {
+    const { scrollToResults = false } = opts;
+    searchPopoverOpen = false;
+    if (els.searchPopover) els.searchPopover.hidden = true;
+    if (els.searchPopoverMask) els.searchPopoverMask.hidden = true;
+    if (els.barSearchBtn) {
+      els.barSearchBtn.setAttribute('aria-expanded', 'false');
+      els.barSearchBtn.classList.remove('active');
+    }
+    if (els.search && document.activeElement === els.search) els.search.blur();
+    if (scrollToResults) scrollToCatalogTop();
   }
 
   function hasOtherThanFav() {
@@ -784,6 +887,7 @@
 
   function openPoemModal(p, contextList, quoteIdx = 0, keepView = false) {
     if (!p) return;
+    if (searchPopoverOpen) closeSearchPopover({ scrollToResults: false });
     stopSpeech(true);
     const ctx = (Array.isArray(contextList) && contextList.length) ? contextList : POEMS;
     let idx = ctx.findIndex(x => String(x.id) === String(p.id));
@@ -964,6 +1068,7 @@
   }
 
   function openMethodModal() {
+    if (searchPopoverOpen) closeSearchPopover({ scrollToResults: false });
     modal.lastFocus = document.activeElement;
     els.methodModal.hidden = false;
     syncBodyScrollLock();
@@ -1319,15 +1424,23 @@
           els.search.value = '';
           state.q = '';
           applyFilters({ scroll: false });
-        } else {
-          els.search.blur();
         }
+        if (searchPopoverOpen) closeSearchPopover({ scrollToResults: false });
+        else els.search.blur();
       } else if (e.key === 'Enter') {
+        clearTimeout(searchTimer);
+        state.q = els.search.value.trim();
+        const v = state.q;
         // 若纯数字输入，回车直达名次
-        const v = els.search.value.trim();
         if (/^\d{1,4}$/.test(v) && Number(v) >= 1 && Number(v) <= 1000) {
           e.preventDefault();
+          applyFilters({ scroll: false });
+          if (searchPopoverOpen) closeSearchPopover({ scrollToResults: false });
           jumpToRank(Number(v));
+        } else if (searchPopoverOpen) {
+          e.preventDefault();
+          applyFilters({ scroll: false });
+          closeSearchPopover({ scrollToResults: true });
         }
       }
     });
@@ -1336,6 +1449,31 @@
       state.q = '';
       applyFilters({ scroll: false });
       els.search.focus();
+    });
+
+    // 窄屏右上角放大镜与悬浮搜索框交互
+    if (els.barSearchBtn) {
+      els.barSearchBtn.addEventListener('click', () => {
+        if (searchPopoverOpen) closeSearchPopover({ scrollToResults: false });
+        else openSearchPopover();
+      });
+    }
+    if (els.searchPopoverMask) {
+      els.searchPopoverMask.addEventListener('click', () => {
+        closeSearchPopover({ scrollToResults: Boolean(state.q) });
+      });
+    }
+    $('search-popover-done').addEventListener('click', () => {
+      clearTimeout(searchTimer);
+      state.q = els.search.value.trim();
+      applyFilters({ scroll: false });
+      closeSearchPopover({ scrollToResults: true });
+    });
+    $('search-popover-clear').addEventListener('click', () => {
+      els.search.value = '';
+      state.q = '';
+      applyFilters({ scroll: false });
+      try { els.search.focus({ preventScroll: true }); } catch (e) {}
     });
 
     // 朝代 chips
@@ -1379,6 +1517,7 @@
     els.activeFilters.addEventListener('click', e => {
       const b = e.target.closest('[data-clear]');
       if (!b) return;
+      if (b.dataset.clear === 'q') { state.q = ''; els.search.value = ''; }
       if (b.dataset.clear === 'author') state.author = '';
       if (b.dataset.clear === 'theme') state.theme = '';
       applyFilters({ scroll: false });
@@ -1636,11 +1775,17 @@
         if (e.key === 'Tab') trapFocus(els.poemModal, e);
         return;
       }
+      if (searchPopoverOpen && e.key === 'Escape') {
+        e.preventDefault();
+        closeSearchPopover({ scrollToResults: false });
+        return;
+      }
       // / 聚焦搜索
       const tag = (e.target && e.target.tagName || '').toLowerCase();
       const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
       if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
+        if (isCompactLayout()) { openSearchPopover(); return; }
         els.toolbar.scrollIntoView({ behavior: 'smooth', block: 'start' });
         els.search.focus({ preventScroll: true });
       }
@@ -1683,6 +1828,11 @@
   }
 
   /* ---------------- 启动 ---------------- */
+  syncResponsivePlacement();
+  if (compactMedia) {
+    if (compactMedia.addEventListener) compactMedia.addEventListener('change', syncResponsivePlacement);
+    else if (compactMedia.addListener) compactMedia.addListener(syncResponsivePlacement);
+  }
   initOverview();
   initHeroExampleCards();
   bindControls();

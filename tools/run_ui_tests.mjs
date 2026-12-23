@@ -379,8 +379,97 @@ try {
   await browser.evalJs(`document.querySelector('.poem-card .card-quote-wrap').click()`);
   await sleep(250);
   await browser.screenshot(path.join(SHOT_DIR, '10-mobile-modal.png'));
+  await browser.evalJs(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+  await sleep(150);
 
-  // Check errors (ignore speechSynthesis in headless if any logged as console warning; we collect errors)
+  // 11b. Mobile magnifier popover & non-sticky slim toolbar
+  await browser.evalJs(`document.getElementById('catalog').scrollIntoView({behavior:'instant'})`);
+  await sleep(250);
+  const mobInit = await browser.evalJs(`(() => {
+    const btn = document.getElementById('bar-search-btn');
+    const pop = document.getElementById('search-popover');
+    const tb = document.getElementById('toolbar');
+    const inp = document.getElementById('search-input');
+    return {
+      btnVisible: btn.offsetParent !== null,
+      popHidden: pop.hidden,
+      inputHiddenInToolbar: inp.offsetParent === null,
+      inputInPopover: !!inp.closest('#search-popover'),
+      toolbarPos: getComputedStyle(tb).position,
+      dupFilterBtnHidden: document.getElementById('filter-expand').offsetParent === null && getComputedStyle(document.getElementById('filter-expand').closest('.filter-toggle-row')).display === 'none',
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      filtersCollapsed: tb.classList.contains('filters-collapsed')
+    };
+  })()`);
+  check('mobile magnifier shown & search input not resident', mobInit.btnVisible && mobInit.popHidden && mobInit.inputHiddenInToolbar && mobInit.inputInPopover, JSON.stringify(mobInit));
+  check('mobile toolbar non-sticky, slim & no duplicate filter toggle', mobInit.toolbarPos === 'static' && mobInit.dupFilterBtnHidden && mobInit.filtersCollapsed && mobInit.overflow <= 1, JSON.stringify(mobInit));
+
+  await browser.evalJs(`document.getElementById('bar-search-btn').click()`);
+  await sleep(150);
+  const popOpen = await browser.evalJs(`(() => ({
+    open: !document.getElementById('search-popover').hidden,
+    expanded: document.getElementById('bar-search-btn').getAttribute('aria-expanded'),
+    focused: document.activeElement && document.activeElement.id === 'search-input',
+    inputRectH: document.getElementById('search-input').getBoundingClientRect().height
+  }))()`);
+  check('tapping magnifier opens floating search and focuses input', popOpen.open && popOpen.expanded === 'true' && popOpen.focused && popOpen.inputRectH > 30, JSON.stringify(popOpen));
+
+  await browser.evalJs(`(() => {
+    const inp = document.getElementById('search-input');
+    inp.value = '柳暗花明';
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+  })()`);
+  await sleep(350);
+  await browser.screenshot(path.join(SHOT_DIR, '11-mobile-search-popover.png'));
+  await browser.evalJs(`document.getElementById('search-popover-done').click()`);
+  await sleep(450);
+  const afterDone = await browser.evalJs(`(() => ({
+    closed: document.getElementById('search-popover').hidden,
+    cards: document.querySelectorAll('#poem-list .poem-card').length,
+    dotShown: !document.getElementById('bar-search-dot').hidden,
+    searchTag: document.querySelector('[data-clear="q"]')?.textContent || ''
+  }))()`);
+  check('popover Done closes box, filters list & shows dot + clear tag', afterDone.closed && afterDone.cards > 0 && afterDone.cards < 50 && afterDone.dotShown && afterDone.searchTag.includes('柳暗花明'), JSON.stringify(afterDone));
+
+  await browser.evalJs(`document.querySelector('[data-clear="q"]').click()`);
+  await sleep(200);
+  const afterClearTag = await browser.evalJs(`({
+    cards: document.querySelectorAll('#poem-list .poem-card').length,
+    dotHidden: document.getElementById('bar-search-dot').hidden,
+    val: document.getElementById('search-input').value
+  })`);
+  check('clearing search tag restores 1000 and hides dot', afterClearTag.cards === 1000 && afterClearTag.dotHidden && afterClearTag.val === '', JSON.stringify(afterClearTag));
+
+  // Mobile expand filters shows view-switch & rank jump inside panel
+  await browser.evalJs(`document.getElementById('toolbar-filter-toggle').click()`);
+  await sleep(150);
+  const mobFilterOpen = await browser.evalJs(`(() => ({
+    expanded: document.getElementById('filters-panel').offsetParent !== null,
+    viewInPanel: !!document.querySelector('#filters-panel .view-switch'),
+    jumpInPanel: !!document.querySelector('#filters-panel .jump-box')
+  }))()`);
+  check('mobile filter panel expands with view-switch and rank jump inside', mobFilterOpen.expanded && mobFilterOpen.viewInPanel && mobFilterOpen.jumpInPanel, JSON.stringify(mobFilterOpen));
+  await browser.evalJs(`document.getElementById('toolbar-filter-toggle').click()`);
+
+  // Scroll deep into list: toolbar must scroll away (not sticky over poems)
+  await browser.evalJs(`window.scrollTo({ top: document.getElementById('toolbar').getBoundingClientRect().top + window.scrollY + 1200, behavior: 'instant' })`);
+  await sleep(300);
+  const mobDeep = await browser.evalJs(`(() => ({
+    toolbarBottom: document.getElementById('toolbar').getBoundingClientRect().bottom,
+    barBtnVisible: document.getElementById('bar-search-btn').offsetParent !== null
+  }))()`);
+  check('scrolling deep on mobile leaves zero sticky toolbar covering poems', mobDeep.toolbarBottom < 60 && mobDeep.barBtnVisible, JSON.stringify(mobDeep));
+  await browser.screenshot(path.join(SHOT_DIR, '12-mobile-scrolled-clean.png'));
+
+  // Resize back to desktop restores inline toolbar search
+  await browser.setViewport(1440, 1000, false, 1);
+  await sleep(250);
+  const deskRestored = await browser.evalJs(`(() => ({
+    inToolbar: !!document.querySelector('#toolbar-row-main, .toolbar-row-main') && !!document.querySelector('.toolbar-row-main > .search-wrap #search-input'),
+    btnHidden: document.getElementById('bar-search-btn').offsetParent === null,
+    popHidden: document.getElementById('search-popover').hidden
+  }))()`);
+  check('resizing back to desktop restores inline search bar', deskRestored.inToolbar && deskRestored.btnHidden && deskRestored.popHidden, JSON.stringify(deskRestored));
   check('no uncaught page JS exceptions', browser.pageErrors.length === 0, browser.pageErrors.slice(0, 3).join(' | '));
   check('no console.error logs', browser.consoleErrors.length === 0, browser.consoleErrors.slice(0, 3).join(' | '));
 
