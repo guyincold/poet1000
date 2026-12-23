@@ -31,7 +31,6 @@ try {
 
   await browser.setViewport(1440, 1000, false, 1);
   await browser.goto(BASE_URL);
-  if (socialApi) await sleep(700);
 
   // 1. Load & initial render
   const initInfo = await browser.evalJs(`(() => {
@@ -61,10 +60,15 @@ try {
   check('highlights present in top 10 cards', initInfo.marksInFirst10 >= 10, initInfo.marksInFirst10);
   check('no horizontal overflow on desktop', initInfo.horizontalOverflow <= 1, initInfo.horizontalOverflow);
 
-  const brandVisitDesktop = await browser.evalJs(`(() => {
-    const el = document.getElementById('brand-visit');
-    return { text: el?.textContent || '', visible: el && el.offsetParent !== null, oldTextGone: !(el?.textContent || '').includes('以句定次') };
-  })()`);
+  let brandVisitDesktop = null;
+  for (let i = 0; i < 25; i++) {
+    brandVisitDesktop = await browser.evalJs(`(() => {
+      const el = document.getElementById('brand-visit');
+      return { text: el?.textContent || '', visible: el && el.offsetParent !== null, oldTextGone: !(el?.textContent || '').includes('以句定次') };
+    })()`);
+    if (/^[\d,]+\s*人来过$/.test(brandVisitDesktop.text)) break;
+    await sleep(200);
+  }
   check('brand subtitle replaced by live visit counter (desktop)', brandVisitDesktop.visible && brandVisitDesktop.oldTextGone && /^[\d,]+\s*人来过$/.test(brandVisitDesktop.text), JSON.stringify(brandVisitDesktop));
 
   const heroNewBlocks = await browser.evalJs(`(() => ({

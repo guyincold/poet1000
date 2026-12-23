@@ -811,9 +811,12 @@
     store.set('poet1000.pendingLikes', JSON.stringify(pendingLikeDeltas));
   }
 
+  let shownVisits = null;
   function setVisitText(n) {
     if (!els.brandVisit) return;
-    const v = Math.max(0, Number(n) || 0);
+    const raw = Math.max(0, Number(n) || 0);
+    const v = shownVisits == null ? raw : Math.max(shownVisits, raw);
+    shownVisits = v;
     els.brandVisit.textContent = `${formatInt(v)} 人来过`;
     els.brandVisit.title = `全站累计到访人数：${v}（同一浏览器只计一次）`;
   }
@@ -916,20 +919,32 @@
 
   async function syncStatsFromServer() {
     if (!API_ENABLED) return;
-    try {
-      if (!store.get('poet1000.visited', '')) {
-        const vRes = await fetch('/api/visit', {
+    const needVisit = !store.get('poet1000.visited', '');
+    const visitPromise = needVisit
+      ? fetch('/api/visit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: '{}',
-        });
-        const vj = vRes.ok ? await vRes.json().catch(() => null) : null;
-        if (vj && vj.ok) store.set('poet1000.visited', String(Date.now()));
-      }
-      const res = await fetch('/api/stats', { cache: 'no-store' });
-      const j = res.ok ? await res.json().catch(() => null) : null;
-      if (j && j.ok) applyServerStats(j);
-    } catch (e) { /* 网络不可用或纯静态无接口时静默降级 */ }
+        })
+          .then(r => (r.ok ? r.json().catch(() => null) : null))
+          .then(vj => {
+            if (vj && vj.ok) {
+              store.set('poet1000.visited', String(Date.now()));
+              if (typeof vj.visits === 'number') {
+                store.set('poet1000.visitsCache', String(vj.visits));
+                setVisitText(vj.visits);
+              }
+            }
+          })
+          .catch(() => {})
+      : Promise.resolve();
+
+    const statsPromise = fetch('/api/stats', { cache: 'no-store' })
+      .then(r => (r.ok ? r.json().catch(() => null) : null))
+      .then(j => { if (j && j.ok) applyServerStats(j); })
+      .catch(() => {});
+
+    await Promise.all([visitPromise, statsPromise]);
     flushPendingLikes();
   }
 
