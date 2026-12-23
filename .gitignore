@@ -1,0 +1,10 @@
+# 本地缓存与临时文件（不属于发布所需内容）
+__pycache__/
+*.py[cod]
+data_work/
+node_modules/
+.wrangler/
+.dev.vars
+.env
+.DS_Store
+Thumbs.db

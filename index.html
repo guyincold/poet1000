@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>千首名篇 · 以句定次｜中国知名度最高的一千首诗词</title>
+  <meta name="description" content="中国知名度最高的一千首诗词，依每首最脍炙人口的名句排定次序。只录诗与词，骈文、辞赋、散文、对联、散曲概不阑入。古风册页，竖排细读，离线可用。" />
+  <meta name="theme-color" content="#f2ecdf" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='6' fill='%239c322b'/%3E%3Crect x='8' y='8' width='48' height='48' rx='3' fill='none' stroke='%23f5efe2' stroke-width='2'/%3E%3Ctext x='32' y='43' font-size='32' text-anchor='middle' fill='%23f5efe2' font-family='KaiTi,serif' font-weight='bold'%3E诗%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- SVG 图标库（内联，无外部请求） -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.2L5.5 20.5v-16a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bookmark-fill" viewBox="0 0 24 24"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.2L5.5 20.5v-16a1 1 0 0 1 1-1z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5 5l1.6 1.6M17.4 17.4L19 19M19 5l-1.6 1.6M6.6 17.4L5 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v10A1.5 1.5 0 0 0 5.5 17H8" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.2 5.8a9 9 0 0 1 0 12.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+    <symbol id="i-arrow-l" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow-r" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4v15M5.5 12.5L12 19l6.5-6.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 14v4.5A1.5 1.5 0 0 1 17.5 20h-11A1.5 1.5 0 0 1 5 18.5v-11A1.5 1.5 0 0 1 6.5 6H11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-seal" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 8h6M12 8v8M9 16h6M9 12h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8.5" cy="9" r="1.5" fill="currentColor"/><path d="M4.5 17.5l4.5-4.5 3.5 3.5 3-3 4 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 10.5v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="7.5" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  </svg>
+
+  <!-- 宣纸纹理层 -->
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- 顶栏 -->
+  <header class="site-bar" id="site-bar">
+    <div class="site-bar-inner">
+      <a class="brand" href="#top" aria-label="千首名篇首页">
+        <span class="brand-seal" aria-hidden="true">
+          <svg viewBox="0 0 44 44"><rect x="2" y="2" width="40" height="40" rx="4" class="seal-bg"/><rect x="5.5" y="5.5" width="33" height="33" rx="2" fill="none" class="seal-line"/><text x="22" y="19" text-anchor="middle" class="seal-txt">千</text><text x="22" y="35" text-anchor="middle" class="seal-txt">诗</text></svg>
+        </span>
+        <span class="brand-text">
+          <strong>千首名篇</strong>
+          <small>以句定次 · 纯录诗词</small>
+        </span>
+      </a>
+
+      <nav class="top-nav" aria-label="主导航">
+        <a href="#top">卷首</a>
+        <a href="#volumes">十卷</a>
+        <a href="#catalog">千首榜</a>
+        <button type="button" class="link-btn" data-open-method>编选凡例</button>
+      </nav>
+
+      <div class="bar-actions">
+        <button type="button" class="icon-text-btn" id="bar-random" title="随机偶遇一首（抽签）">
+          <svg class="ico"><use href="#i-dice"/></svg><span class="hide-sm">偶得</span>
+        </button>
+        <button type="button" class="icon-text-btn" id="bar-fav" title="查看我的收藏">
+          <svg class="ico"><use href="#i-bookmark"/></svg><span class="hide-sm">书签</span><b class="fav-count" id="fav-count">0</b>
+        </button>
+        <button type="button" class="icon-btn" id="theme-toggle" title="切换宣纸 / 墨夜主题" aria-label="切换深浅主题">
+          <svg class="ico theme-icon-moon"><use href="#i-moon"/></svg>
+          <svg class="ico theme-icon-sun"><use href="#i-sun"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 卷首 -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-bg-ink" aria-hidden="true">
+        <svg viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice">
+          <path d="M0,250 C150,210 210,130 330,160 C440,190 510,110 640,140 C790,175 860,80 990,115 C1110,145 1190,200 1310,165 C1370,150 1410,160 1440,150 L1440,320 L0,320 Z" fill="currentColor" opacity=".05"/>
+          <path d="M0,280 C120,250 250,190 380,215 C520,240 620,170 760,200 C900,230 1000,165 1150,195 C1280,220 1360,190 1440,210 L1440,320 L0,320 Z" fill="currentColor" opacity=".06"/>
+        </svg>
+      </div>
+
+      <div class="hero-left">
+        <div class="hero-eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span>诗 · 词一千首　依代表名句之知名度为次</span>
+          <span class="eyebrow-divider">|</span>
+          <button type="button" class="text-link" data-open-method>为何这样排？</button>
+        </div>
+
+        <div class="hero-title-row">
+          <h1 id="hero-title">千首名篇</h1>
+          <div class="hero-vertical-tag" aria-hidden="true">以句定次</div>
+        </div>
+
+        <p class="hero-lead">
+          有的诗，全篇家喻户晓；有的诗，篇名鲜有人知，一句却早已走进寻常巷陌。<br />
+          此榜<strong>以「句」为尺，不以「篇」定高低</strong>——各取一首流传最广的名句定次，全诗具列，同篇不重复。
+        </p>
+
+        <div class="hero-examples" aria-label="名句入榜示例">
+          <div class="example-card example-yes" id="hero-yes-card" role="button" tabindex="0" title="点击细读此篇">
+            <div class="example-tag"><span class="tag-dot green"></span>以句定次 · 名句带出全篇</div>
+            <p class="example-quote" id="hero-yes-quote">山重水复疑无路，<br />柳暗花明又一村。</p>
+            <p class="example-meta">
+              <span id="hero-yes-meta-text">〔宋〕陆游《游山西村》</span>
+              <span class="example-rank" id="hero-yes-rank">第 20 名</span>
+            </p>
+          </div>
+          <div class="example-card example-feature" id="hero-gem-card" role="button" tabindex="0" title="点击细读这首「句红篇隐」佳作">
+            <div class="example-tag"><span class="tag-dot green"></span>句红篇隐 · 名句比篇名更响</div>
+            <p class="example-quote feature-quote" id="hero-gem-quote">近水楼台先得月，<br />向阳花木易为春。</p>
+            <p class="example-meta">
+              <span id="hero-gem-meta-text">〔宋〕苏麟《断句》</span>
+              <span class="example-rank" id="hero-gem-rank">第 72 名</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#catalog">
+            <span>入卷览千首</span>
+            <svg class="ico"><use href="#i-arrow-down"/></svg>
+          </a>
+          <button type="button" class="btn btn-ghost" id="hero-random">
+            <svg class="ico"><use href="#i-dice"/></svg>
+            <span>随手抽一签</span>
+          </button>
+          <a class="btn btn-text" href="#method-summary" data-open-method>读编选凡例</a>
+        </div>
+      </div>
+
+      <!-- 水墨册页与题画诗 -->
+      <div class="hero-right">
+        <figure class="album-leaf" id="album-leaf" title="点击画中名句展卷细读">
+          <div class="leaf-brocade"></div>
+          <div class="leaf-inner">
+            <svg class="ink-scene" viewBox="0 0 520 600" aria-hidden="true">
+              <defs>
+                <linearGradient id="skyWash" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f4efe3"/>
+                  <stop offset="62%" stop-color="#efe8d8"/>
+                  <stop offset="100%" stop-color="#e7deca"/>
+                </linearGradient>
+                <linearGradient id="mtFar" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#8f8b80" stop-opacity=".42"/>
+                  <stop offset="100%" stop-color="#c9c3b4" stop-opacity=".08"/>
+                </linearGradient>
+                <linearGradient id="mtMid" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#6b695f" stop-opacity=".52"/>
+                  <stop offset="100%" stop-color="#bdb6a4" stop-opacity=".14"/>
+                </linearGradient>
+                <linearGradient id="mtNear" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#3f403b" stop-opacity=".72"/>
+                  <stop offset="100%" stop-color="#7e7a6d" stop-opacity=".3"/>
+                </linearGradient>
+                <radialGradient id="mistGlow" cx="45%" cy="58%" r="55%">
+                  <stop offset="0%" stop-color="#f5f0e5" stop-opacity=".95"/>
+                  <stop offset="100%" stop-color="#f5f0e5" stop-opacity="0"/>
+                </radialGradient>
+                <filter id="softBlur"><feGaussianBlur stdDeviation="4"/></filter>
+              </defs>
+
+              <rect width="520" height="600" fill="url(#skyWash)"/>
+
+              <!-- 远山 -->
+              <path d="M-10,340 C35,315 65,262 108,272 C140,280 165,236 205,248 C240,258 268,305 305,295 C345,282 365,240 405,252 C445,264 478,310 530,300 L530,450 L-10,450 Z" fill="url(#mtFar)"/>
+              <!-- 中山 -->
+              <path d="M-10,405 C30,380 58,342 88,336 C108,332 122,296 148,302 C174,308 184,358 218,366 C255,375 292,338 324,348 C356,358 382,322 418,330 C456,340 485,376 530,368 L530,490 L-10,490 Z" fill="url(#mtMid)"/>
+              <!-- 皴擦笔触 -->
+              <g stroke="#4d4c44" stroke-width="1.4" opacity=".22" fill="none" stroke-linecap="round">
+                <path d="M142,308 L134,345 M150,312 L148,352 M128,320 L120,350"/>
+                <path d="M204,252 L198,288 M214,260 L210,292"/>
+                <path d="M405,256 L398,294 M416,264 L412,296"/>
+              </g>
+
+              <!-- 红日 -->
+              <circle cx="140" cy="192" r="22" fill="#b43a30" opacity=".78"/>
+
+              <!-- 飞鸟 -->
+              <g stroke="#4a4942" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".65">
+                <path d="M86,164 q6,-6 12,0 q6,-6 12,0"/>
+                <path d="M112,150 q5,-5 10,0 q5,-5 10,0"/>
+                <path d="M72,182 q4,-4 9,0 q4,-4 9,0"/>
+              </g>
+
+              <!-- 云雾留白 -->
+              <ellipse cx="270" cy="392" rx="250" ry="62" fill="url(#mistGlow)" filter="url(#softBlur)"/>
+
+              <!-- 近景山石（左下） -->
+              <path d="M-15,520 C20,480 34,435 66,428 C88,424 98,462 118,470 C140,478 155,452 176,466 C195,478 200,512 226,528 C260,548 282,565 305,605 L-15,605 Z" fill="url(#mtNear)"/>
+              <path d="M62,432 C58,465 70,495 54,528 M90,445 C96,475 86,504 104,534 M138,478 L128,522" stroke="#2f302b" stroke-width="2" fill="none" opacity=".38" stroke-linecap="round"/>
+
+              <!-- 右下远渚 -->
+              <path d="M330,555 C375,528 412,505 452,512 C482,518 505,538 535,545 L535,605 L310,605 Z" fill="#57574e" opacity=".26"/>
+
+              <!-- 松枝 -->
+              <g stroke="#2c2d28" fill="none" stroke-linecap="round" opacity=".8">
+                <path d="M36,448 C52,408 66,392 92,372 C110,358 122,348 136,332" stroke-width="4.5"/>
+                <path d="M76,390 C92,386 114,388 130,380" stroke-width="3"/>
+                <path d="M56,416 C42,402 30,396 18,392" stroke-width="2.8"/>
+                <g stroke-width="1.3" opacity=".85">
+                  <path d="M118,346 l-14,-12 M118,346 l-3,-18 M118,346 l10,-16 M118,346 l17,-9 M118,346 l18,2 M118,346 l12,11 M118,346 l-4,14 M118,346 l-16,4"/>
+                  <path d="M132,332 l-12,-12 M132,332 l0,-17 M132,332 l12,-13 M132,332 l16,-4 M132,332 l14,9 M132,332 l2,14 M132,332 l-13,8"/>
+                  <path d="M126,382 l-13,-9 M126,382 l-3,-14 M126,382 l11,-12 M126,382 l15,-4 M126,382 l12,8"/>
+                  <path d="M22,392 l-10,-10 M22,392 l-2,-14 M22,392 l10,-11 M22,392 l13,-3 M22,392 l10,9 M22,392 l-11,8"/>
+                </g>
+              </g>
+
+              <!-- 江面与小舟 -->
+              <g stroke="#6e6a5d" stroke-width="1.2" fill="none" opacity=".38" stroke-linecap="round">
+                <path d="M255,478 q32,-3 62,0 M338,484 q26,-2 50,0"/>
+                <path d="M224,516 q38,-4 80,0 M300,522 q30,-2 62,0"/>
+                <path d="M352,472 q22,-2 44,0"/>
+              </g>
+              <g transform="translate(290,492)" fill="#34352f" opacity=".82">
+                <path d="M-28,4 Q0,13 30,3 L22,11 Q-2,15 -22,10 Z"/>
+                <path d="M-4,2 q0,-12 8,-12 q7,0 8,12 z"/>
+                <path d="M-2,-11 q6,-5 12,0 z"/>
+                <path d="M16,2 L24,-20" stroke="#34352f" stroke-width="1.6"/>
+              </g>
+
+              <!-- 飞鸟远点 -->
+              <g stroke="#3d3d36" stroke-width="1.2" fill="none" opacity=".4">
+                <path d="M412,412 q4,-3 8,0 q4,-3 8,0"/>
+              </g>
+            </svg>
+
+            <!-- 题画诗（竖排书法，按上下句分作两列） -->
+            <div class="painting-inscription" id="hero-painting-text" role="button" tabindex="0" title="点击展卷细读此首">
+              <span class="insc-col inscription-quote" id="inscription-quote">人生若只如初见</span>
+              <span class="insc-col inscription-quote-2" id="inscription-quote-2">何事秋风悲画扇</span>
+              <span class="inscription-meta" id="inscription-meta">清 · 纳兰性德</span>
+            </div>
+
+            <!-- 朱印（压角章） -->
+            <div class="painting-seal" aria-hidden="true">
+              <span>诗境</span>
+            </div>
+            <div class="leaf-frame" aria-hidden="true"></div>
+          </div>
+          <figcaption class="leaf-caption">
+            <span class="leaf-caption-left"><i class="ink-dot"></i> 画中句 · <b id="inscription-caption">木兰花·拟古决绝词柬友</b></span>
+            <button type="button" class="text-link small" id="next-inscription">换一帧 ↻</button>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 概览 -->
+    <section class="stats-band" aria-label="全榜概览">
+      <div class="stat-cell"><b id="stat-count">一千</b><span>收录诗词（首）</span></div>
+      <div class="stat-cell"><b id="stat-authors">—</b><span>历代作者（位）</span></div>
+      <div class="stat-cell"><b>诗经 — 近现代</b><span>跨越三千年诗脉</span></div>
+      <div class="stat-cell"><b id="stat-genre-ratio">—</b><span>诗 / 词收录篇数</span></div>
+      <div class="stat-cell"><b id="stat-gems">—</b><span>「句红篇隐」佳作</span></div>
+    </section>
+
+    <!-- 十卷目录 -->
+    <section class="volumes-section" id="volumes" aria-labelledby="volumes-title">
+      <div class="section-heading">
+        <span class="heading-orn" aria-hidden="true">◆</span>
+        <h2 id="volumes-title">十卷目次</h2>
+        <span class="heading-sub">每百首为一卷，点卷直达</span>
+        <span class="heading-line" aria-hidden="true"></span>
+      </div>
+      <div class="volumes-grid" id="volumes-grid"></div>
+    </section>
+
+    <!-- 千首榜主体 -->
+    <section class="catalog-section" id="catalog" aria-labelledby="catalog-title">
+      <div class="section-heading">
+        <span class="heading-orn" aria-hidden="true">◆</span>
+        <h2 id="catalog-title">千首榜</h2>
+        <span class="heading-sub">名次即代表名句之排序</span>
+        <span class="heading-line" aria-hidden="true"></span>
+        <button type="button" class="method-pill" data-open-method>
+          <svg class="ico"><use href="#i-info"/></svg> 排法与收录标准
+        </button>
+      </div>
+
+      <div class="toolbar" id="toolbar">
+        <div class="toolbar-row-main">
+          <div class="search-wrap">
+            <svg class="ico search-ico"><use href="#i-search"/></svg>
+            <input type="search" id="search-input" placeholder="搜名句、篇名、作者或标签，如：柳暗花明 / 苏轼 / 红豆" aria-label="搜索诗词、名句或作者" autocomplete="off" />
+            <kbd class="search-kbd" title="按 / 键快速搜索">/</kbd>
+            <button type="button" class="search-clear" id="search-clear" aria-label="清空搜索" hidden>
+              <svg class="ico"><use href="#i-close"/></svg>
+            </button>
+          </div>
+
+          <div class="view-switch" role="group" aria-label="显示方式">
+            <button type="button" class="seg-btn active" data-view="full" aria-pressed="true">原文并陈</button>
+            <button type="button" class="seg-btn" data-view="quote" aria-pressed="false">只览名句</button>
+          </div>
+        </div>
+
+        <div class="filter-toggle-row mobile-only">
+          <button type="button" class="filter-expand-btn" id="filter-expand" aria-expanded="false">
+            <svg class="ico"><use href="#i-filter"/></svg> 朝代 · 体裁 · 主题筛选
+          </button>
+        </div>
+
+        <div class="filters-panel" id="filters-panel">
+          <div class="filter-row">
+            <span class="filter-label">朝代</span>
+            <div class="chip-row" id="era-chips" role="group" aria-label="按朝代筛选"></div>
+          </div>
+          <div class="filter-row filter-row-wrap">
+            <span class="filter-label">门类</span>
+            <div class="chip-row" id="genre-chips" role="group" aria-label="按诗或词筛选">
+              <button type="button" class="chip active" data-genre="all">全部</button>
+              <button type="button" class="chip" data-genre="诗">诗</button>
+              <button type="button" class="chip" data-genre="词">词</button>
+            </div>
+            <span class="filter-label label-ml">专题</span>
+            <div class="chip-row chip-row-scroll" id="special-chips" role="group" aria-label="按选本与特色筛选">
+              <button type="button" class="chip active" data-special="all">全部专题</button>
+              <button type="button" class="chip chip-gem" data-special="gem" title="未列课本与三百首，而名句广为流传之作">句红篇隐</button>
+              <button type="button" class="chip" data-special="school">课本必背</button>
+              <button type="button" class="chip" data-special="tang300">唐诗三百首</button>
+              <button type="button" class="chip" data-special="song300">宋词三百首</button>
+              <button type="button" class="chip" data-special="shijing">诗经·楚辞</button>
+              <button type="button" class="chip chip-fav" data-special="fav">
+                <svg class="ico tiny"><use href="#i-bookmark"/></svg> 我的收藏
+              </button>
+            </div>
+            <div class="select-wrap">
+              <label class="sr-only" for="theme-select">按主题筛选</label>
+              <select id="theme-select">
+                <option value="">全部题材</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 当前状态与操作条 -->
+        <div class="result-bar">
+          <div class="result-info" aria-live="polite">
+            <span id="result-count-text">共一千首</span>
+            <span class="active-filters" id="active-filters"></span>
+          </div>
+          <div class="result-tools">
+            <button type="button" class="mini-btn toolbar-filter-btn" id="toolbar-filter-toggle" title="展开或收起筛选条件">
+              <svg class="ico"><use href="#i-filter"/></svg><span>筛选</span>
+            </button>
+            <div class="jump-box">
+              <label for="rank-jump">直达名次</label>
+              <input type="number" id="rank-jump" min="1" max="1000" placeholder="1–1000" />
+              <button type="button" class="mini-btn" id="rank-jump-btn">至</button>
+            </div>
+            <button type="button" class="mini-btn reset-btn" id="reset-filters" hidden>清空筛选</button>
+          </div>
+        </div>
+
+        <!-- 名家速选 -->
+        <div class="authors-strip" id="authors-strip" aria-label="收录较多的诗人快捷筛选">
+          <span class="authors-strip-label">名家</span>
+          <div class="authors-chips" id="authors-chips"></div>
+        </div>
+      </div>
+
+      <div class="poem-list" id="poem-list" aria-live="off"></div>
+
+      <div class="empty-state" id="empty-state" hidden>
+        <div class="empty-seal">无</div>
+        <p class="empty-title">未寻得相合之句</p>
+        <p class="empty-sub">不妨换个关键词，或清空朝代、专题筛选再试。</p>
+        <button type="button" class="btn btn-ghost" id="empty-reset">清空全部筛选</button>
+      </div>
+
+      <div class="list-end" id="list-end" hidden>
+        <span class="end-ornament" aria-hidden="true">❖</span>
+        <p>千首既毕，余韵悠长。</p>
+        <button type="button" class="text-link" id="back-to-top">回到卷首 ↑</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-seal" aria-hidden="true">千首</div>
+        <div>
+          <strong>千首名篇</strong>
+          <p>以句为尺，录诗与词一千首；骈散赋曲，概不阑入。</p>
+        </div>
+      </div>
+      <div class="footer-notes">
+        <p>古典诗词原文属公有领域；篇目文字与朝代题署以古诗文网（今古文岛）公开页面逐一核校，名句热度参校公开名句序列、通行选本与课本背诵篇目。</p>
+        <p>知名度本无绝对精确的度量，本榜为综合流传度的参考排序，相邻名次可视作同一梯队。收藏与主题偏好仅保存在您的浏览器中。</p>
+      </div>
+      <div class="footer-links">
+        <button type="button" class="text-link" data-open-method>编选凡例</button>
+        <a class="text-link" href="#catalog">返回榜单</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 细读弹窗（展卷） -->
+  <div class="modal-backdrop" id="poem-modal" hidden>
+    <div class="modal-book" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="book-frame">
+        <!-- 版心题签 -->
+        <div class="book-head-bar">
+          <div class="book-rank-label" id="modal-rank-label">第 一 名</div>
+          <div class="book-top-actions">
+            <div class="view-switch small-switch" role="group" aria-label="横排或竖排">
+              <button type="button" class="seg-btn active" data-mview="horizontal" aria-pressed="true">横排</button>
+              <button type="button" class="seg-btn" data-mview="vertical" aria-pressed="false">竖排</button>
+            </div>
+            <button type="button" class="icon-btn modal-close" data-close-modal aria-label="关闭细读窗" title="关闭（Esc）">
+              <svg class="ico"><use href="#i-close"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="book-scroll" id="modal-scroll">
+          <div class="banxin" aria-hidden="true">
+            <span>千首名篇</span>
+            <svg viewBox="0 0 40 28" class="fishtail"><path d="M8,2 L32,2 L22,14 L32,26 L8,26 L18,14 Z" fill="currentColor"/></svg>
+            <span class="banxin-vol" id="modal-banxin-vol">卷一</span>
+          </div>
+
+          <div class="modal-badges" id="modal-badges"></div>
+          <h3 class="modal-title" id="modal-title">标题</h3>
+          <p class="modal-author" id="modal-author">〔唐〕李白</p>
+
+          <div class="modal-quote-banner" id="modal-quote-banner">
+            <span class="quote-corner ql" aria-hidden="true">「</span>
+            <blockquote class="modal-quote-text" id="modal-quote-text"></blockquote>
+            <span class="quote-corner qr" aria-hidden="true">」</span>
+            <p class="modal-quote-caption" id="modal-quote-caption"></p>
+          </div>
+
+          <!-- 同篇其他名句 -->
+          <div class="more-quotes-box" id="more-quotes-box" hidden>
+            <div class="more-quotes-title">同篇佳句 <small>（点击换句赏读）</small></div>
+            <div class="more-quotes-chips" id="more-quotes-chips"></div>
+          </div>
+
+          <!-- 原文（横排 / 竖排共用 inline mark） -->
+          <div class="modal-text-wrap" id="modal-text-wrap">
+            <div class="modal-text" id="modal-text"></div>
+          </div>
+
+          <div class="modal-themes" id="modal-themes"></div>
+
+          <div class="modal-source-links" id="modal-source-links"></div>
+        </div>
+
+        <!-- 底部操作栏 -->
+        <div class="book-foot-bar">
+          <div class="foot-nav-group">
+            <button type="button" class="foot-btn" id="modal-prev" title="上一首（←）">
+              <svg class="ico"><use href="#i-arrow-l"/></svg><span>上一首</span>
+            </button>
+            <span class="modal-counter" id="modal-counter">1 / 1000</span>
+            <button type="button" class="foot-btn" id="modal-next" title="下一首（→）">
+              <span>下一首</span><svg class="ico"><use href="#i-arrow-r"/></svg>
+            </button>
+          </div>
+
+          <div class="foot-actions-group">
+            <button type="button" class="foot-btn" id="modal-fav" title="收藏此篇">
+              <svg class="ico"><use href="#i-bookmark"/></svg><span class="hide-xs">收藏</span>
+            </button>
+            <button type="button" class="foot-btn" id="modal-read" title="语音吟诵（调用系统中文语音）">
+              <svg class="ico"><use href="#i-sound"/></svg><span class="hide-xs">吟诵</span>
+            </button>
+            <button type="button" class="foot-btn" id="modal-copy" title="复制名句与全诗">
+              <svg class="ico"><use href="#i-copy"/></svg><span class="hide-xs">复制</span>
+            </button>
+            <button type="button" class="foot-btn foot-btn-accent" id="modal-poster" title="生成古风书签图下载">
+              <svg class="ico"><use href="#i-image"/></svg><span class="hide-xs">书签图</span>
+            </button>
+            <button type="button" class="foot-btn hide-sm" id="modal-lucky" title="随机换一首">
+              <svg class="ico"><use href="#i-dice"/></svg><span>再抽一签</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 编选凡例弹窗 -->
+  <div class="modal-backdrop" id="method-modal" hidden>
+    <div class="modal-preface" role="dialog" aria-modal="true" aria-labelledby="method-title">
+      <div class="preface-inner">
+        <div class="preface-head">
+          <div>
+            <span class="preface-eyebrow">编选说明</span>
+            <h2 id="method-title">千首名篇 · 编选凡例</h2>
+          </div>
+          <div class="preface-head-right">
+            <div class="red-seal-box" aria-hidden="true"><span>凡例</span></div>
+            <button type="button" class="icon-btn" data-close-method aria-label="关闭编选凡例">
+              <svg class="ico"><use href="#i-close"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="preface-body" id="method-summary">
+          <section class="rule-block">
+            <h3><span class="rule-num">一</span>以句定次，不以全篇知名度定次</h3>
+            <p>本榜排序的唯一对象，是<strong>每首诗词中“知名度最高的句子”</strong>。即便全篇与篇名并非人人熟知，只要其中一句家喻户晓，便凭这一句跻身前列（如“柳暗花明又一村”之于《游山西村》，“近水楼台先得月”之于苏麟《断句》）。</p>
+            <p>同一首诗词若有多句名世，只取流传最广的一句（或紧连的一联）作为<strong>代表句</strong>参与排序；其余佳句附在「细读全篇」的“同篇佳句”中，可点击切换赏读。<strong>同篇只列一次，不重复占位。</strong></p>
+            <p>名句热度本无统一的精确度量，本榜综合参校：古诗文网公开名句序列与诗人名句数据、历代通行选本（《唐诗三百首》《宋词三百首》《千家诗》《诗经》《楚辞》《乐府》等）的收录情况、现行中小学课本及必背篇目的蒙学传唱度、“中国诗词大会”等当代传播信号，并辅以人工整理的传世名句库对纯网络榜单的题材偏倚（如过度偏爱情词、低估启蒙诗）作校准。表中「家喻户晓 / 耳熟能详 / 脍炙人口 / 为人称道」仅表示本榜内的名次梯队（前一百、前一百至三百、前三百至六百、六百至一千），非打分测评；相邻名次宜视作同一热度层级。</p>
+          </section>
+
+          <section class="rule-block">
+            <h3><span class="rule-num">二</span>文体从严：只列「诗」与「词」</h3>
+            <p>所录范围包括：《诗经》、楚辞、汉魏乐府与古体诗、近体诗（五七言绝句与律诗）、唐五代两宋及后世词作，以及近现代人的<strong>旧体诗词</strong>。</p>
+            <p>以下文体即使名句再响，亦<strong>一概不录</strong>：</p>
+            <ul class="exclude-list">
+              <li><b>骈文、序跋：</b>“落霞与孤鹜齐飞，秋水共长天一色”（王勃《滕王阁序》）、“老当益壮，宁移白首之心”（同前）等。</li>
+              <li><b>散文、文言、奏议、书信：</b>“先天下之忧而忧，后天下之乐而乐”（范仲淹《岳阳楼记》）、“醉翁之意不在酒”（欧阳修《醉翁亭记》）、“出淤泥而不染”（周敦颐《爱莲说》）等。</li>
+              <li><b>辞赋：</b>“悟已往之不谏，知来者之可追”（陶渊明《归去来兮辞》）、“翩若惊鸿，婉若游龙”（曹植《洛神赋》）、“惟江上之清风”（苏轼《赤壁赋》）等。</li>
+              <li><b>铭文、颂箴：</b>“山不在高，有仙则名”（刘禹锡《陋室铭》）之类。</li>
+              <li><b>散曲与戏曲唱词：</b>“枯藤老树昏鸦”（马致远《天净沙·秋思》）、“兴，百姓苦；亡，百姓苦”（张养浩《山坡羊》）、“碧云天，黄花地”（王实甫《西厢记》）等。宋词与元曲同用“卖花声”等个别调名者，依实际文体甄别，不以牌名一概而论。</li>
+              <li><b>对联、格言、蒙学读本与语录：</b>“海纳百川，有容乃大；壁立千仞，无欲则刚”（对联）、“书到用时方恨少”（《增广贤文》）、“学而不思则罔”（《论语》）、“人之初，性本善”（《三字经》）及现代歌词、自由体新诗等，均不阑入。</li>
+            </ul>
+            <p class="rule-note"><b>辨一例：</b>《滕王阁序》是骈文，故“落霞”句不录；但王勃另有诗作《滕王阁诗》（七言古诗，“阁中帝子今何在，槛外长江空自流”即在其中），其诗本身是“诗”，若名句热度够格自可入榜——此非文体破例，而是诗、序分开。</p>
+          </section>
+
+          <section class="rule-block">
+            <h3><span class="rule-num">三</span>组诗、节选与文字校订</h3>
+            <p>组诗（如《离思五首》《从军行七首》）以入选名句所属的<strong>单首</strong>独立成条（题作《离思五首·其四》），整组合集不与单首重复列出。课本常见的“节选”作品，凡全篇可得且合于体例者，尽量列出全篇并标其通行题名。</p>
+            <p>原文以古诗文网（现名“古文岛”）公开页面逐一核校，并参照《诗经》《楚辞》与唐宋通行选本互证；网页正文内夹注的“（一作：……）”“（×通：×）”等校勘小字已删去，不作正文。异文并存者从底本通行写法（如“白云生处”与“白云深处”、“唯”与“惟”等），不强求与别本一字不差。每篇末尾附有原文出处链接，便于复核。个别网络误托古人的句子（如托名李白之《清平乐·画堂晨起》）不入榜。</p>
+          </section>
+
+          <section class="rule-block">
+            <h3><span class="rule-num">四</span>标签释义与使用小技</h3>
+            <ul class="tips-list">
+              <li><b>「句红篇隐」：</b>名句广为流传，但整首诗与篇名未必人人熟知——特指未列入中小学课本与《唐诗三百首》《宋词三百首》核心篇目、而代表句热度居前者（如“近水楼台先得月”“腹有诗书气自华”所属篇目等，详以筛选项为准）。</li>
+              <li><b>「课本必背」：</b>出自古诗文网“小学古诗 / 初中古诗 / 高中古诗”篇目或小学生必背篇目中的诗词作品（已剔除其中的文言文、散曲与识字韵文）。</li>
+              <li><b>科名小戏：</b>榜首题“状元”、次名题“榜眼”、三名题“探花”，不过借科举名目助兴，非古人评选原称。</li>
+              <li><b>操作：</b>点作者名可按作者筛选；点标签可按主题筛选；点卡片名句或「细读」可展开古籍版框弹窗，切换<strong>横排 / 竖排</strong>（竖排从右向左读），听<strong>吟诵</strong>（调用设备自带中文语音），或点<strong>书签图</strong>下载古风海报。</li>
+              <li><b>快捷键：</b>按 <kbd>/</kbd> 聚焦搜索；细读窗内按 <kbd>←</kbd> <kbd>→</kbd> 切换上一首、下一首；按 <kbd>Esc</kbd> 关闭弹窗。链接带 <code>#p-名次</code> 可直接定位到某一首。</li>
+            </ul>
+          </section>
+
+          <section class="rule-block">
+            <h3><span class="rule-num">五</span>底本与版权说明</h3>
+            <p>古典诗文原文属公有领域。整理过程中参考了公开的古诗词数据集（chinese-poetry、chinese-gushiwen、poems-db、chinese-poetry-annotated）用于候选篇目发现与交叉比对，最终入榜篇目的标题、作者、朝代、正文与标签均以古诗文网（古文岛）实时公开页面核验；未收录于该站的极个别名篇（如夏明翰《就义诗》），依通行原文录入并标明无外部链接。本网页的排版、代码与编选规则说明为原创整理，仅供诗词赏读与交流。</p>
+          </section>
+        </div>
+
+        <div class="preface-foot">
+          <span>卷终有尽，诗海无涯。</span>
+          <button type="button" class="btn btn-primary" data-close-method>领教了，入卷读诗</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻提示 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- 回到顶部浮动钮 -->
+  <button type="button" class="back-top-fab" id="back-top-fab" title="回到顶部" aria-label="回到顶部" hidden>
+    <svg class="ico"><use href="#i-arrow-down"/></svg>
+  </button>
+
+  <noscript>
+    <div class="noscript-note">本榜单需启用 JavaScript 以浏览一千首诗词与检索功能；数据已内置于本地 data/poems.js，无需联网。</div>
+  </noscript>
+
+  <script src="data/poems.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
