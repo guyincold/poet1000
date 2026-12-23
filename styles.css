@@ -337,10 +337,11 @@ html[data-theme="night"] .theme-icon-sun { display: inline-block; }
   margin: 12px 0 0;
   font-family: var(--kai);
   font-size: clamp(20px, 2.3vw, 29px);
-  font-weight: 400;
+  font-weight: 500;
   color: var(--ink-2);
-  letter-spacing: .04em;
+  letter-spacing: .05em;
   line-height: 1.4;
+  text-shadow: 0.4px 0 0 currentColor;
 }
 
 #hero-title {
