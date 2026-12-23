@@ -15,6 +15,8 @@
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
     <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.2L5.5 20.5v-16a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
     <symbol id="i-bookmark-fill" viewBox="0 0 24 24"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.2L5.5 20.5v-16a1 1 0 0 1 1-1z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.1C7.1 16.3 3.5 13.1 3.5 9.2c0-2.9 2.2-4.9 5-4.9 1.5 0 2.7.7 3.5 1.8.8-1.1 2-1.8 3.5-1.8 2.8 0 5 2 5 4.9 0 3.9-3.6 7.1-8.5 10.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-heart-fill" viewBox="0 0 24 24"><path d="M12 20.1C7.1 16.3 3.5 13.1 3.5 9.2c0-2.9 2.2-4.9 5-4.9 1.5 0 2.7.7 3.5 1.8.8-1.1 2-1.8 3.5-1.8 2.8 0 5 2 5 4.9 0 3.9-3.6 7.1-8.5 10.9z" fill="currentColor"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5 5l1.6 1.6M17.4 17.4L19 19M19 5l-1.6 1.6M6.6 17.4L5 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
     <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/></symbol>
@@ -44,7 +46,7 @@
         </span>
         <span class="brand-text">
           <strong>千首名篇</strong>
-          <small>以句定次 · 纯录诗词</small>
+          <small class="brand-visit" id="brand-visit" title="全站累计到访人数（同一浏览器只计一次）">… 人来过</small>
         </span>
       </a>
 
@@ -316,6 +318,10 @@
             <button type="button" class="seg-btn active" data-view="full" aria-pressed="true">原文并陈</button>
             <button type="button" class="seg-btn" data-view="quote" aria-pressed="false">只览名句</button>
           </div>
+
+          <button type="button" class="like-rank-btn" id="like-rank-btn" aria-pressed="false" title="按全站点赞数从高到低排列（不影响原榜名次）">
+            <svg class="ico"><use href="#i-heart"/></svg><span>点赞热榜</span>
+          </button>
         </div>
 
         <div class="filter-toggle-row mobile-only">
@@ -393,6 +399,11 @@
           <span class="authors-strip-label">名家</span>
           <div class="authors-chips" id="authors-chips"></div>
         </div>
+      </div>
+
+      <div class="like-rank-notice" id="like-rank-notice" hidden>
+        <span>当前为<strong>点赞热榜</strong>：按全站获赞数从高到低排列，卡片左侧数字仍为原榜名次。</span>
+        <button type="button" class="text-link" id="like-rank-exit">返回原榜顺序 →</button>
       </div>
 
       <div class="poem-list" id="poem-list" aria-live="off"></div>
@@ -497,6 +508,9 @@
           </div>
 
           <div class="foot-actions-group">
+            <button type="button" class="foot-btn" id="modal-like" title="为这篇点赞" aria-pressed="false">
+              <svg class="ico"><use href="#i-heart"/></svg><span class="hide-xs">点赞</span>
+            </button>
             <button type="button" class="foot-btn" id="modal-fav" title="收藏此篇">
               <svg class="ico"><use href="#i-bookmark"/></svg><span class="hide-xs">收藏</span>
             </button>

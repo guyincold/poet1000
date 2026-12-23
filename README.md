@@ -51,7 +51,7 @@ python -m http.server 8080
 ## 三、与朋友分享（本地 / 局域网 / 异地网址）
 
 1. **直接发文件**：只需把 `index.html`、`styles.css`、`app.js` 以及 `data/poems.js`（保持 `data/` 子目录结构）打包成 zip 发给朋友；朋友解压后双击 `index.html` 即可离线打开。不能只发 `index.html` 单个文件。
-2. **同一 Wi-Fi 局域网一起看**：双击项目内的 **`启动局域网分享.bat`**（或在项目目录运行 `node share-server.js`），窗口会打印形如 `http://192.168.x.x:8080/` 的局域网地址。同一 Wi-Fi 下的朋友用手机或电脑浏览器直接打开即可。Windows 弹出防火墙提示时请勾选「专用网络允许」；关闭该窗口即停止分享。
+2. **同一 Wi-Fi 局域网一起看**：双击项目内的 **`启动局域网分享.bat`**（或在项目目录运行 `node share-server.js`），窗口会打印形如 `http://192.168.x.x:8080/` 的局域网地址。同一 Wi-Fi 下的朋友用手机或电脑浏览器直接打开即可。Windows 弹出防火墙提示时请勾选「专用网络允许」；关闭该窗口即停止分享。局域网模式下点赞与到访人数同样可用，保存在本机 `.lan-social.json`（已被 `.gitignore` 忽略，不会上传）。
 3. **异地发链接**：把上述 4 个运行文件（连同 `data/` 目录）上传到任意静态网站托管（如 Cloudflare Pages 的 Direct Upload 上传 zip、Netlify Drop、GitHub Pages 等），即可获得公开网址，手机端直接打开最方便。
 4. **定位到同一首一起看**：部署成网址后，在链接末尾加 `#p-名次`（例如 `.../#p-20`）发给朋友，对方打开浏览器就会直接弹出第 20 名的细读页。网页本身是纯静态页面，若需要「你翻到哪首、朋友屏幕自动同步跳到同一首」的实时跟随功能，还需要额外加一个轻量实时同步通道。
 
@@ -68,6 +68,9 @@ python -m http.server 8080
 - **语音吟诵**：调用设备自带中文语音（浏览器 Web Speech API），长诗自动按分句朗读避免中断；卡片「吟句」朗读代表名句，细读页「吟诵」朗读全篇。
 - **古风书签图**：一键用 Canvas 绘制宣纸水墨、题署朱印风格的书签海报（PNG）并下载。
 - **收藏（书签）**：本地浏览器 `localStorage` 保存，刷新不丢，可点顶栏「书签」只看收藏。
+- **全站点赞（爱心）**：卡片书签图标旁与细读弹窗「收藏」旁均有爱心按钮，点击点赞、再点取消，全站共享赞数；本浏览器已赞记录保存在本地防止重复点。**点赞不影响原榜「以句定次」名次**。
+- **点赞热榜**：「原文并陈 / 只览名句」旁的「点赞热榜」可一键切换为按全站获赞数从高到低排列（赞数相同按原榜名次排），并提示左侧数字仍为原榜名次；点「返回原榜顺序」即刻恢复。
+- **到访人数**：顶栏「千首名篇」下方显示「N 人来过」（同一浏览器首次到访计一次，重复刷新只读数不累加）。窄屏下搜索收进右上角放大镜，顶栏与工具栏不遮挡正文。
 - **深浅主题**：宣纸（日间）与墨夜（夜读）一键切换并记忆。
 - **分享链接**：URL 带 `#p-名次`（如 `index.html#p-20`）可直接打开第 20 名的细读页。
 - **快捷键**：`/` 聚焦搜索；弹窗内 `←` / `→` 切换上一首 / 下一首，`Esc` 关闭。
@@ -79,8 +82,9 @@ python -m http.server 8080
 ```text
 index.html          网页主体结构与编选凡例
 styles.css          古风样式（宣纸/墨夜主题、古籍版框、朱丝栏竖排、响应式、打印样式）
-app.js              全部前端交互（搜索筛选、弹窗、竖排、语音、书签海报生成、收藏）
-share-server.js     零依赖局域网分享小服务器（Node.js 直接运行）
+app.js              全部前端交互（搜索筛选、弹窗、竖排、语音、书签海报生成、收藏、点赞与计数）
+functions/api/      Cloudflare Pages Functions：stats.js、like.js、visit.js（绑定 D1 数据库）
+share-server.js     零依赖局域网分享小服务器（Node.js 直接运行，含局域网版点赞/计数接口）
 启动局域网分享.bat   Windows 一键启动局域网分享的批处理
 data/
   poems.js          网页直接加载的数据（window.POEMS_DATA，1000 条）
@@ -108,4 +112,25 @@ python tools/validate_poems_data.py
 set CHROME_PATH=C:\Program Files\Google\Chrome\Application\chrome.exe
 node tools/run_ui_tests.mjs
 ```
-测试覆盖 38 项：离线 `file://` 加载、1000 卡片与 ID 唯一性、高亮区间合法、名句与异文搜索、朝代/体裁/题材/句红篇隐筛选、收藏持久化、长诗展开、细读弹窗与竖排、键盘导航、书签 PNG 实际生成与下载校验、深浅主题、`#p-名次` 深链、移动端零横向溢出、零 JS 异常等。
+测试覆盖离线 `file://` 加载、1000 卡片与 ID 唯一性、高亮区间合法、名句与异文搜索、朝代/体裁/题材/句红篇隐筛选、收藏持久化、长诗展开、细读弹窗与竖排、键盘导航、书签 PNG 实际生成与下载校验、深浅主题、`#p-名次` 深链、窄屏右上角放大镜与非吸顶精简工具栏、爱心点赞/取消与原榜顺序不变、点赞热榜切换与恢复、到访人数显示与防重复计数（HTTP 环境下自动检测接口并加测云端读写）等，可在本地或线上地址（`set POET_URL=https://...`）运行。
+
+云函数参数与鉴权逻辑单测（Node 24+，内存模拟 D1）：
+```bash
+node tools/test_api_handlers.mjs
+```
+
+---
+
+## 七、线上架构：静态页面 + Cloudflare Pages Functions + D1
+
+网页本身仍是纯静态文件（HTML/CSS/JS），托管在 Cloudflare Pages，关联 GitHub 仓库 `main` 分支自动部署。全站共享的「点赞数」和「到访人数」由 Pages Functions 提供轻量接口、存入 Cloudflare D1（SQLite）数据库：
+
+- **Pages 绑定**：D1 数据库 `poet1000-social`，在 Pages 项目 Settings → Functions → D1 database bindings 中绑定为变量名 **`DB`**（production 与 preview 均已配置）。换环境重建时只需新建一个 D1 数据库并按此名绑定 `DB` 即可。
+- **数据表**（首次部署前已在数据库中执行）：
+  - `poem_likes (rank INTEGER PRIMARY KEY, likes INTEGER NOT NULL DEFAULT 0)`：仅存 `rank` 在 1–1000 之间的赞数，原子增减且下限为 0。
+  - `site_stats (key TEXT PRIMARY KEY, value INTEGER NOT NULL DEFAULT 0)`：存 `key='visits'` 的全站到访客数。
+- **接口**（与网页同源，无跨域；POST 校验 `Origin` 同源并限制参数范围）：
+  - `GET /api/stats`：返回 `{ ok, visits, likes: { "名次": 赞数, ... } }`。
+  - `POST /api/like`：请求体 `{ rank: 1..1000, delta: 非零整数(绝对值≤10) }`，返回最新赞数。
+  - `POST /api/visit`：到访人数 `+1`；`GET /api/visit` 只读不增。前端用 `localStorage` 标记 `poet1000.visited` 保证同一浏览器只上报一次。
+- **离线降级**：直接双击 `index.html`（`file://`）或部署到没有 Functions 的静态空间时，页面不会报错，点赞自动退化为访客本地可见，不影响阅读与检索。

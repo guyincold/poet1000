@@ -43,6 +43,34 @@
     store.set('poet1000.favs', JSON.stringify(Array.from(state.favorites)));
   }
 
+  function loadLikedSet() {
+    try {
+      const arr = JSON.parse(store.get('poet1000.liked', '[]'));
+      return new Set(Array.isArray(arr) ? arr.map(String) : []);
+    } catch (e) { return new Set(); }
+  }
+  function loadLikesMap() {
+    try {
+      const obj = JSON.parse(store.get('poet1000.likesCache', '{}'));
+      if (!obj || typeof obj !== 'object') return {};
+      const clean = {};
+      Object.keys(obj).forEach(k => { clean[k] = Math.max(0, Number(obj[k]) || 0); });
+      return clean;
+    } catch (e) { return {}; }
+  }
+  function loadPendingLikes() {
+    try {
+      const obj = JSON.parse(store.get('poet1000.pendingLikes', '{}'));
+      if (!obj || typeof obj !== 'object') return {};
+      const clean = {};
+      Object.keys(obj).forEach(k => {
+        const d = Number(obj[k]);
+        if (Number.isInteger(d) && d !== 0) clean[k] = d;
+      });
+      return clean;
+    } catch (e) { return {}; }
+  }
+
   /* ---------------- 文本工具 ---------------- */
   function esc(s) {
     return String(s == null ? '' : s)
@@ -146,6 +174,8 @@
   const ICONS = {
     bookmark: '<svg class="ico"><use href="#i-bookmark"/></svg>',
     bookmarkFill: '<svg class="ico"><use href="#i-bookmark-fill"/></svg>',
+    heart: '<svg class="ico"><use href="#i-heart"/></svg>',
+    heartFill: '<svg class="ico"><use href="#i-heart-fill"/></svg>',
     external: '<svg class="ico"><use href="#i-external"/></svg>',
     sound: '<svg class="ico"><use href="#i-sound"/></svg>',
     stop: '<svg class="ico"><use href="#i-stop"/></svg>',
@@ -165,6 +195,9 @@
     author: '',
     view: store.get('poet1000.view', 'full') === 'quote' ? 'quote' : 'full',
     favorites: loadFavs(),
+    liked: loadLikedSet(),
+    likes: loadLikesMap(),
+    likeRank: false,
     filtered: POEMS.slice(),
     expanded: new Set(),
     filtersCollapsed: window.innerWidth <= 860
@@ -213,6 +246,10 @@
     modalSourceLinks: $('modal-source-links'),
     modalCounter: $('modal-counter'),
     modalFavBtn: $('modal-fav'),
+    modalLikeBtn: $('modal-like'),
+    likeRankBtn: $('like-rank-btn'),
+    likeRankNotice: $('like-rank-notice'),
+    brandVisit: $('brand-visit'),
     modalReadBtn: $('modal-read'),
 
     methodModal: $('method-modal')
@@ -405,7 +442,17 @@
     }
     if (state.author) tagsHtml += `<button type="button" class="active-filter-tag" data-clear="author" title="点击取消作者筛选">作者：${esc(state.author)} ✕</button>`;
     if (state.theme) tagsHtml += `<button type="button" class="active-filter-tag" data-clear="theme" title="点击取消题材筛选">题材：${esc(state.theme)} ✕</button>`;
+    if (state.likeRank) tagsHtml += `<button type="button" class="active-filter-tag" data-clear="likeRank" title="退出点赞热榜，恢复原榜名次顺序">按点赞排序中 ✕</button>`;
     els.activeFilters.innerHTML = tagsHtml;
+
+    // 点赞热榜切换状态
+    if (els.likeRankBtn) {
+      els.likeRankBtn.classList.toggle('active', state.likeRank);
+      els.likeRankBtn.setAttribute('aria-pressed', state.likeRank ? 'true' : 'false');
+      const heartUse = els.likeRankBtn.querySelector('use');
+      if (heartUse) heartUse.setAttribute('href', state.likeRank ? '#i-heart-fill' : '#i-heart');
+    }
+    if (els.likeRankNotice) els.likeRankNotice.hidden = !state.likeRank;
 
     els.resetBtn.hidden = !hasActiveFilters();
 
@@ -515,6 +562,7 @@
           <button type="button" class="cact" data-act="read" title="语音吟诵代表名句">${ICONS.sound}<span>吟句</span></button>
           <button type="button" class="cact" data-act="copy" title="复制名句与出处">${ICONS.copy}<span>复制名句</span></button>
           <span class="foot-spacer"></span>
+          <button type="button" class="cact cact-like${state.liked.has(String(p.r)) ? ' active' : ''}" data-act="like" aria-pressed="${state.liked.has(String(p.r)) ? 'true' : 'false'}" title="${state.liked.has(String(p.r)) ? '取消点赞' : '为这句点赞（不影响原榜名次）'}">${state.liked.has(String(p.r)) ? ICONS.heartFill : ICONS.heart}<span class="cact-like-num">${getLikeCount(p)}</span></button>
           <button type="button" class="cact cact-fav${fav ? ' active' : ''}" data-act="fav" aria-pressed="${fav ? 'true' : 'false'}" title="${fav ? '取消收藏' : '收藏此篇'}">${fav ? ICONS.bookmarkFill : ICONS.bookmark}</button>
           ${p.src ? `<a class="cact" href="${esc(p.src)}" target="_blank" rel="noopener noreferrer" data-act="ext" title="查看古诗文网（古文岛）原页（新窗口）" aria-label="查看原文出处">${ICONS.external}</a>` : ''}
         </div>
@@ -548,7 +596,7 @@
       return;
     }
 
-    const showVolumes = !hasActiveFilters();
+    const showVolumes = !hasActiveFilters() && !state.likeRank;
     let html = '';
     let lastVol = 0;
     for (let i = 0; i < filtered.length; i++) {
@@ -566,9 +614,16 @@
   function applyFilters(opts = {}) {
     const { scroll = false } = opts;
     state.filtered = POEMS.filter(matchPoem);
+    if (state.likeRank) {
+      state.filtered.sort((a, b) => (getLikeCount(b) - getLikeCount(a)) || (a.r - b.r));
+    }
 
     const total = POEMS.length;
-    if (state.special === 'fav' && !hasOtherThanFav()) {
+    if (state.likeRank) {
+      els.resultText.textContent = hasActiveFilters()
+        ? `点赞热榜 · 筛出 ${state.filtered.length} / ${total} 首`
+        : `点赞热榜 · 按全站获赞数排序（共 ${state.filtered.length} 首）`;
+    } else if (state.special === 'fav' && !hasOtherThanFav()) {
       els.resultText.textContent = state.filtered.length
         ? `我的书签：共 ${state.filtered.length} 首`
         : '我的书签还是空的（点卡片右下角书签即可收藏）';
@@ -607,14 +662,19 @@
     const popoverBody = $('search-popover-body');
     const extras = $('mobile-filter-extras');
 
+    const viewSlot = $('mobile-view-slot');
+    const likeRankBtnEl = els.likeRankBtn;
+
     if (compact) {
       if (searchWrapEl.parentElement !== popoverBody) popoverBody.appendChild(searchWrapEl);
-      if (viewSwitchEl.parentElement !== $('mobile-view-slot')) $('mobile-view-slot').appendChild(viewSwitchEl);
+      if (viewSwitchEl.parentElement !== viewSlot) viewSlot.appendChild(viewSwitchEl);
+      if (likeRankBtnEl && likeRankBtnEl.parentElement !== viewSlot) viewSlot.appendChild(likeRankBtnEl);
       if (jumpBoxEl.parentElement !== $('mobile-jump-slot')) $('mobile-jump-slot').appendChild(jumpBoxEl);
       extras.hidden = false;
     } else {
       if (searchPopoverOpen) closeSearchPopover({ scrollToResults: false });
       if (viewSwitchEl.parentElement !== toolbarRowMain) toolbarRowMain.appendChild(viewSwitchEl);
+      if (likeRankBtnEl && likeRankBtnEl.parentElement !== toolbarRowMain) toolbarRowMain.appendChild(likeRankBtnEl);
       if (searchWrapEl.parentElement !== toolbarRowMain) toolbarRowMain.insertBefore(searchWrapEl, viewSwitchEl);
       if (jumpBoxEl.parentElement !== resultTools) resultTools.insertBefore(jumpBoxEl, els.resetBtn);
       extras.hidden = true;
@@ -727,6 +787,159 @@
       });
       syncFilterUI();
       updateModalFavBtn();
+    }
+  }
+
+  /* ---------------- 全站点赞与到访人数（配合 /api 云函数；离线时本地降级） ---------------- */
+  const API_ENABLED = location.protocol === 'http:' || location.protocol === 'https:';
+  let pendingLikeDeltas = loadPendingLikes();
+  let flushingLikes = false;
+
+  function getLikeCount(p) {
+    return Math.max(0, Number(state.likes[String(p.r)]) || 0);
+  }
+  function formatInt(n) {
+    return Math.max(0, Number(n) || 0).toLocaleString('en-US');
+  }
+  function saveLiked() {
+    store.set('poet1000.liked', JSON.stringify(Array.from(state.liked)));
+  }
+  function saveLikesCache() {
+    store.set('poet1000.likesCache', JSON.stringify(state.likes));
+  }
+  function savePendingLikes() {
+    store.set('poet1000.pendingLikes', JSON.stringify(pendingLikeDeltas));
+  }
+
+  function setVisitText(n) {
+    if (!els.brandVisit) return;
+    const v = Math.max(0, Number(n) || 0);
+    els.brandVisit.textContent = `${formatInt(v)} 人来过`;
+    els.brandVisit.title = `全站累计到访人数：${v}（同一浏览器只计一次）`;
+  }
+
+  function paintLikeButton(btn, rankKey, animate) {
+    const on = state.liked.has(rankKey);
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.title = on ? '取消点赞' : '为这句点赞（不影响原榜名次）';
+    btn.innerHTML = (on ? ICONS.heartFill : ICONS.heart) + `<span class="cact-like-num">${state.likes[rankKey] || 0}</span>`;
+    if (animate) {
+      btn.classList.remove('like-pop');
+      void btn.offsetWidth;
+      btn.classList.add('like-pop');
+    }
+  }
+
+  function refreshLikeButtons(rankKey, animate = false) {
+    const cards = rankKey != null
+      ? document.querySelectorAll(`.poem-card[data-rank="${CSS.escape(String(rankKey))}"]`)
+      : document.querySelectorAll('.poem-card');
+    cards.forEach(card => {
+      const btn = card.querySelector('.cact-like');
+      if (btn) paintLikeButton(btn, String(card.dataset.rank), animate);
+    });
+    updateModalLikeBtn();
+  }
+
+  function toggleLike(p) {
+    if (!p) return;
+    const rk = String(p.r);
+    const willLike = !state.liked.has(rk);
+    if (willLike) state.liked.add(rk);
+    else state.liked.delete(rk);
+    saveLiked();
+
+    state.likes[rk] = Math.max(0, getLikeCount(p) + (willLike ? 1 : -1));
+    saveLikesCache();
+
+    if (API_ENABLED) {
+      pendingLikeDeltas[rk] = (Number(pendingLikeDeltas[rk]) || 0) + (willLike ? 1 : -1);
+      if (!pendingLikeDeltas[rk]) delete pendingLikeDeltas[rk];
+      savePendingLikes();
+      flushPendingLikes();
+    }
+    refreshLikeButtons(rk, true);
+  }
+
+  async function flushPendingLikes() {
+    if (flushingLikes || !API_ENABLED) return;
+    flushingLikes = true;
+    try {
+      while (true) {
+        const keys = Object.keys(pendingLikeDeltas);
+        if (!keys.length) break;
+        const rk = keys[0];
+        const delta = pendingLikeDeltas[rk];
+        delete pendingLikeDeltas[rk];
+        savePendingLikes();
+        try {
+          const res = await fetch('/api/like', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ rank: Number(rk), delta }),
+          });
+          const j = res.ok ? await res.json().catch(() => null) : null;
+          if (!j || !j.ok || typeof j.likes !== 'number') throw new Error('like api failed');
+          const stillPending = Number(pendingLikeDeltas[rk]) || 0;
+          state.likes[rk] = Math.max(0, j.likes + stillPending);
+          saveLikesCache();
+          refreshLikeButtons(rk, false);
+        } catch (e) {
+          pendingLikeDeltas[rk] = (Number(pendingLikeDeltas[rk]) || 0) + delta;
+          savePendingLikes();
+          break;
+        }
+      }
+    } finally {
+      flushingLikes = false;
+    }
+  }
+
+  function applyServerStats(j) {
+    if (!j || !j.ok) return;
+    if (j.likes && typeof j.likes === 'object') {
+      const next = {};
+      Object.keys(j.likes).forEach(k => { next[k] = Math.max(0, Number(j.likes[k]) || 0); });
+      Object.keys(pendingLikeDeltas).forEach(k => {
+        next[k] = Math.max(0, (Number(next[k]) || 0) + pendingLikeDeltas[k]);
+      });
+      state.likes = next;
+      saveLikesCache();
+      refreshLikeButtons();
+    }
+    if (typeof j.visits === 'number' && isFinite(j.visits)) {
+      store.set('poet1000.visitsCache', String(j.visits));
+      setVisitText(j.visits);
+    }
+  }
+
+  async function syncStatsFromServer() {
+    if (!API_ENABLED) return;
+    try {
+      if (!store.get('poet1000.visited', '')) {
+        const vRes = await fetch('/api/visit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{}',
+        });
+        const vj = vRes.ok ? await vRes.json().catch(() => null) : null;
+        if (vj && vj.ok) store.set('poet1000.visited', String(Date.now()));
+      }
+      const res = await fetch('/api/stats', { cache: 'no-store' });
+      const j = res.ok ? await res.json().catch(() => null) : null;
+      if (j && j.ok) applyServerStats(j);
+    } catch (e) { /* 网络不可用或纯静态无接口时静默降级 */ }
+    flushPendingLikes();
+  }
+
+  function initSocial() {
+    const cachedVisits = Number(store.get('poet1000.visitsCache', ''));
+    if (isFinite(cachedVisits) && cachedVisits > 0) setVisitText(cachedVisits);
+    else if (!API_ENABLED) setVisitText(0);
+    if (API_ENABLED) {
+      syncStatsFromServer();
+      window.addEventListener('online', () => { flushPendingLikes(); });
     }
   }
 
@@ -1049,6 +1262,7 @@
 
     els.modalCounter.textContent = `${modal.index + 1} / ${modal.list.length}`;
     updateModalFavBtn();
+    updateModalLikeBtn();
     updateSpeechButtons();
     els.modalScroll.scrollTop = 0;
   }
@@ -1060,6 +1274,18 @@
     els.modalFavBtn.classList.toggle('fav-on', on);
     els.modalFavBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
     els.modalFavBtn.innerHTML = (on ? ICONS.bookmarkFill : ICONS.bookmark) + `<span class="hide-xs">${on ? '已藏' : '收藏'}</span>`;
+  }
+
+  function updateModalLikeBtn() {
+    const p = currentModalPoem();
+    if (!p || !els.modalLikeBtn) return;
+    const rk = String(p.r);
+    const on = state.liked.has(rk);
+    els.modalLikeBtn.classList.toggle('like-on', on);
+    els.modalLikeBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    els.modalLikeBtn.title = on ? '取消点赞' : '为这篇点赞（不影响原榜名次）';
+    els.modalLikeBtn.innerHTML = (on ? ICONS.heartFill : ICONS.heart) +
+      `<span class="hide-xs">${on ? '已赞' : '点赞'}</span><span class="modal-like-count">${state.likes[rk] || 0}</span>`;
   }
 
   function syncBodyScrollLock() {
@@ -1511,6 +1737,40 @@
       });
     });
 
+    // 点赞热榜切换（只改变展示顺序，不改动原榜名次）
+    if (els.likeRankBtn) {
+      els.likeRankBtn.addEventListener('click', async () => {
+        const turningOn = !state.likeRank;
+        state.likeRank = turningOn;
+        if (turningOn) {
+          state.filtersCollapsed = true;
+          applyFilters({ scroll: false });
+          scrollToCatalogTop();
+          if (API_ENABLED) {
+            try {
+              const res = await fetch('/api/stats', { cache: 'no-store' });
+              const j = res.ok ? await res.json().catch(() => null) : null;
+              if (j && j.ok) {
+                applyServerStats(j);
+                if (state.likeRank) applyFilters({ scroll: false });
+              }
+            } catch (e) {}
+          }
+        } else {
+          applyFilters({ scroll: false });
+          scrollToCatalogTop();
+        }
+      });
+    }
+    const likeExitBtn = $('like-rank-exit');
+    if (likeExitBtn) {
+      likeExitBtn.addEventListener('click', () => {
+        state.likeRank = false;
+        applyFilters({ scroll: false });
+        scrollToCatalogTop();
+      });
+    }
+
     // 清空筛选与清除单个筛选
     els.resetBtn.addEventListener('click', () => resetFilters(true));
     $('empty-reset').addEventListener('click', () => resetFilters(false));
@@ -1520,6 +1780,7 @@
       if (b.dataset.clear === 'q') { state.q = ''; els.search.value = ''; }
       if (b.dataset.clear === 'author') state.author = '';
       if (b.dataset.clear === 'theme') state.theme = '';
+      if (b.dataset.clear === 'likeRank') state.likeRank = false;
       applyFilters({ scroll: false });
     });
 
@@ -1584,6 +1845,9 @@
       switch (act) {
         case 'open':
           openPoemModal(p, state.filtered, 0, false);
+          break;
+        case 'like':
+          toggleLike(p);
           break;
         case 'fav':
           toggleFav(p.id);
@@ -1687,6 +1951,12 @@
       const p = currentModalPoem();
       if (p) toggleFav(p.id);
     });
+    if (els.modalLikeBtn) {
+      els.modalLikeBtn.addEventListener('click', () => {
+        const p = currentModalPoem();
+        if (p) toggleLike(p);
+      });
+    }
     els.modalReadBtn.addEventListener('click', () => {
       const p = currentModalPoem();
       if (!p) return;
@@ -1837,6 +2107,7 @@
   initHeroExampleCards();
   bindControls();
   applyFilters({ scroll: false });
+  initSocial();
   initHeroPainting();
 
   // 若浏览器不支持 CSS.escape（极旧环境），补一个简易实现

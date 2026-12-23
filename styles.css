@@ -225,6 +225,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   letter-spacing: .08em;
   color: var(--ink-3);
 }
+.brand-visit { font-variant-numeric: tabular-nums; letter-spacing: .03em; }
 
 .top-nav {
   display: flex;
@@ -923,6 +924,7 @@ html[data-theme="night"] .leaf-inner {
   color: var(--ink-3);
 }
 .search-clear:hover { color: var(--vermilion); }
+.search-clear[hidden] { display: none !important; }
 .search-clear .ico { width: 15px; height: 15px; }
 
 /* 窄屏悬浮搜索弹层（仅点击放大镜时出现，平时不占页面） */
@@ -1000,7 +1002,7 @@ html[data-theme="night"] .leaf-inner {
   padding: 4px 0;
 }
 .mobile-extra-row .filter-label { line-height: 1.4; }
-.mobile-slot { flex: 1; min-width: 0; display: flex; align-items: center; }
+.mobile-slot { flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 
 .view-switch {
   display: inline-flex;
@@ -1028,6 +1030,50 @@ html[data-theme="night"] .leaf-inner {
   box-shadow: 0 1px 4px rgba(0,0,0,.08);
 }
 .small-switch .seg-btn { padding: 4px 10px; font-size: 12.5px; }
+
+/* 点赞热榜切换按钮（紧邻原文/名句视图切换） */
+.like-rank-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--paper-soft);
+  color: var(--ink-2);
+  font-size: 13.5px;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  flex: none;
+  transition: border-color .18s ease, color .18s ease, background .18s ease;
+}
+.like-rank-btn .ico { width: 15px; height: 15px; }
+.like-rank-btn:hover { border-color: var(--vermilion); color: var(--vermilion); }
+.like-rank-btn.active {
+  background: var(--vermilion-soft);
+  border-color: var(--vermilion);
+  color: var(--vermilion);
+  font-weight: 600;
+}
+
+.like-rank-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: -10px 0 18px;
+  padding: 9px 14px;
+  border: 1px solid var(--vermilion-tint);
+  background: var(--vermilion-soft);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+.like-rank-notice[hidden] { display: none !important; }
+.like-rank-notice strong { color: var(--vermilion); font-weight: 600; }
 
 .filters-panel {
   margin-top: 12px;
@@ -1590,6 +1636,20 @@ mark.hl {
 .cact:hover { color: var(--vermilion); background: var(--vermilion-soft); }
 .cact .ico { width: 14px; height: 14px; }
 .cact-fav.active { color: var(--vermilion); }
+.cact-like {
+  font-variant-numeric: tabular-nums;
+  min-width: 32px;
+  justify-content: center;
+}
+.cact-like .ico { width: 15px; height: 15px; }
+.cact-like .cact-like-num { font-size: 12px; font-family: var(--num-font); }
+.cact-like.active { color: var(--vermilion); }
+.cact-like.like-pop .ico { animation: heartPop .36s ease; }
+@keyframes heartPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.32); }
+  100% { transform: scale(1); }
+}
 .cact-reading { color: var(--vermilion); background: var(--vermilion-soft); }
 .foot-spacer { flex: 1; }
 
@@ -1978,6 +2038,8 @@ mark.hl {
 .foot-btn-accent { color: var(--vermilion); border-color: var(--vermilion-tint); background: var(--vermilion-soft); }
 .foot-btn-accent:hover { background: var(--vermilion); color: #fff; border-color: var(--vermilion); }
 .foot-btn.fav-on { color: var(--vermilion); }
+.foot-btn.like-on { color: var(--vermilion); background: var(--vermilion-soft); }
+.modal-like-count { font-family: var(--num-font); font-size: 12px; font-variant-numeric: tabular-nums; }
 .foot-btn.reading-on { color: var(--vermilion); background: var(--vermilion-soft); }
 .modal-counter {
   font-family: var(--num-font);
@@ -2233,7 +2295,7 @@ code {
   .bar-search-btn { display: inline-flex; }
   .bar-actions { gap: 4px; }
   .bar-actions .icon-btn, .bar-actions .icon-text-btn { width: 34px; height: 34px; padding: 0; }
-  .hide-sm { display: none !important; }
+  #bar-random .hide-sm, #bar-fav .hide-sm { display: none !important; }
   #bar-fav { position: relative; }
   #bar-fav .fav-count {
     position: absolute;
@@ -2315,7 +2377,6 @@ code {
 
 @media (max-width: 520px) {
   .hide-xs { display: none; }
-  .brand-text small { display: none; }
   .brand-text strong { font-size: 18px; }
   .bar-actions { gap: 2px; }
   .icon-text-btn { padding: 0 7px; }

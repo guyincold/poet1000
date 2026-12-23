@@ -16,8 +16,22 @@ function check(name, cond, detail = '') {
 
 const browser = await launchBrowser();
 try {
+  // Probe whether backend social API (/api/*) is reachable in this environment
+  let socialApi = false;
+  let apiBase = '';
+  if (/^https?:/.test(BASE_URL)) {
+    try {
+      apiBase = new URL(BASE_URL).origin;
+      const r = await fetch(apiBase + '/api/stats', { cache: 'no-store' });
+      const j = r.ok ? await r.json().catch(() => null) : null;
+      socialApi = !!(j && j.ok);
+    } catch {}
+  }
+  console.log('Social API reachable:', socialApi, apiBase || '(file:// local mode)');
+
   await browser.setViewport(1440, 1000, false, 1);
   await browser.goto(BASE_URL);
+  if (socialApi) await sleep(700);
 
   // 1. Load & initial render
   const initInfo = await browser.evalJs(`(() => {
@@ -46,6 +60,12 @@ try {
   check('10 volume dividers rendered', initInfo.vols === 10, initInfo.vols);
   check('highlights present in top 10 cards', initInfo.marksInFirst10 >= 10, initInfo.marksInFirst10);
   check('no horizontal overflow on desktop', initInfo.horizontalOverflow <= 1, initInfo.horizontalOverflow);
+
+  const brandVisitDesktop = await browser.evalJs(`(() => {
+    const el = document.getElementById('brand-visit');
+    return { text: el?.textContent || '', visible: el && el.offsetParent !== null, oldTextGone: !(el?.textContent || '').includes('以句定次') };
+  })()`);
+  check('brand subtitle replaced by live visit counter (desktop)', brandVisitDesktop.visible && brandVisitDesktop.oldTextGone && /^[\d,]+\s*人来过$/.test(brandVisitDesktop.text), JSON.stringify(brandVisitDesktop));
 
   const heroNewBlocks = await browser.evalJs(`(() => ({
     ratio: document.getElementById('stat-genre-ratio')?.textContent || '',
@@ -349,6 +369,173 @@ try {
   await browser.evalJs(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
   await sleep(150);
 
+  // 10c. Likes (next to bookmark), Like-Rank sort switch, and Social API persistence
+  const readServerStats = async () => {
+    const r = await fetch(apiBase + '/api/stats', { cache: 'no-store' });
+    return r.json();
+  };
+  const parseLikeNum = s => parseInt(String(s || '0').replace(/[^\d]/g, ''), 10) || 0;
+
+  const likeBaseline = await browser.evalJs(`(() => {
+    const firstRanks = [...document.querySelectorAll('#poem-list .poem-card')].slice(0, 10).map(c => Number(c.dataset.rank));
+    const card = document.querySelector('#poem-list .poem-card[data-rank="500"]');
+    const likeBtn = card.querySelector('.cact-like');
+    const cnt = parseInt(likeBtn.querySelector('.cact-like-num').textContent, 10) || 0;
+    return {
+      firstRanks,
+      pressed: likeBtn.getAttribute('aria-pressed'),
+      cnt,
+      nextToBookmark: likeBtn.nextElementSibling && likeBtn.classList.contains('cact-like') && likeBtn.nextElementSibling.classList.contains('cact-fav'),
+      modalLikeBeforeFav: (document.getElementById('modal-like').nextElementSibling || {}).id === 'modal-fav',
+      switchNeighborIsLikeRank: document.querySelector('.toolbar-row-main > .view-switch')?.nextElementSibling?.id === 'like-rank-btn'
+    };
+  })()`);
+  check('card heart sits next to bookmark, modal like next to fav, like-rank beside view-switch',
+    likeBaseline.nextToBookmark && likeBaseline.modalLikeBeforeFav && likeBaseline.switchNeighborIsLikeRank && likeBaseline.pressed === 'false',
+    JSON.stringify(likeBaseline));
+
+  const serverLikesBefore500 = socialApi ? ((await readServerStats()).likes || {})['500'] || 0 : null;
+
+  await browser.evalJs(`document.querySelector('#poem-list .poem-card[data-rank="500"] .cact-like').click()`);
+  await sleep(350);
+  const afterLike1 = await browser.evalJs(`(() => {
+    const cards = [...document.querySelectorAll('#poem-list .poem-card')];
+    const firstRanks = cards.slice(0, 10).map(c => Number(c.dataset.rank));
+    const cardIndex = cards.findIndex(c => c.dataset.rank === '500');
+    const btn = cards[cardIndex].querySelector('.cact-like');
+    return {
+      firstRanks,
+      cardIndex,
+      pressed: btn.getAttribute('aria-pressed'),
+      cnt: parseInt(btn.querySelector('.cact-like-num').textContent, 10) || 0
+    };
+  })()`);
+  check('clicking heart increments count & fills heart without changing main order',
+    afterLike1.pressed === 'true' && afterLike1.cnt === likeBaseline.cnt + 1 &&
+    JSON.stringify(afterLike1.firstRanks) === JSON.stringify(likeBaseline.firstRanks) && afterLike1.cardIndex === 499,
+    JSON.stringify(afterLike1));
+
+  if (socialApi) {
+    await sleep(350);
+    const st = await readServerStats();
+    const srv500 = (st.likes || {})['500'] || 0;
+    check('like persisted to cloud database (+1)', srv500 === serverLikesBefore500 + 1, `server=${srv500} expected=${serverLikesBefore500 + 1}`);
+  }
+
+  // Open modal & toggle like off there -> card button syncs too, then verify main order
+  await browser.evalJs(`document.querySelector('#poem-list .poem-card[data-rank="500"] .card-quote-wrap').click()`);
+  await sleep(250);
+  const modalLikeInfo = await browser.evalJs(`(() => {
+    const b = document.getElementById('modal-like');
+    return { visible: b.offsetParent !== null, cnt: parseInt(b.querySelector('.modal-like-count').textContent, 10) || 0, pressed: b.getAttribute('aria-pressed') };
+  })()`);
+  check('modal like button visible with synced count', modalLikeInfo.visible && modalLikeInfo.cnt === likeBaseline.cnt + 1 && modalLikeInfo.pressed === 'true', JSON.stringify(modalLikeInfo));
+  await browser.evalJs(`document.getElementById('modal-like').click()`);
+  await sleep(350);
+  const afterModalUnlike = await browser.evalJs(`(() => {
+    const m = document.getElementById('modal-like');
+    const c = document.querySelector('#poem-list .poem-card[data-rank="500"] .cact-like');
+    return {
+      modalPressed: m.getAttribute('aria-pressed'),
+      cardPressed: c.getAttribute('aria-pressed'),
+      cardCnt: parseInt(c.querySelector('.cact-like-num').textContent, 10) || 0
+    };
+  })()`);
+  check('modal unlike syncs back to card heart & count', afterModalUnlike.modalPressed === 'false' && afterModalUnlike.cardPressed === 'false' && afterModalUnlike.cardCnt === likeBaseline.cnt, JSON.stringify(afterModalUnlike));
+  await browser.evalJs(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+  await sleep(400);
+
+  if (socialApi) {
+    const st = await readServerStats();
+    const srv500 = (st.likes || {})['500'] || 0;
+    check('unlike synced to cloud & left no test residue on rank 500', srv500 === serverLikesBefore500, `server=${srv500} baseline=${serverLikesBefore500}`);
+
+    // API parameter validation & cross-origin guard
+    const badRes = await fetch(apiBase + '/api/like', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rank: 0, delta: 1 }),
+    });
+    check('cloud API rejects invalid rank with 400', badRes.status === 400, badRes.status);
+    if (apiBase.includes('pages.dev')) {
+      const csrfRes = await fetch(apiBase + '/api/like', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Origin': 'https://evil.example.com' },
+        body: JSON.stringify({ rank: 1, delta: 1 }),
+      });
+      check('cloud API rejects cross-origin POST with 403', csrfRes.status === 403, csrfRes.status);
+    }
+  }
+
+  // Like two different ranks then switch to 点赞热榜
+  await browser.evalJs(`(() => {
+    document.querySelector('#poem-list .poem-card[data-rank="800"] .cact-like').click();
+    document.querySelector('#poem-list .poem-card[data-rank="30"] .cact-like').click();
+  })()`);
+  await sleep(250);
+  await browser.evalJs(`document.getElementById('like-rank-btn').click()`);
+  await sleep(500);
+  const lrState = await browser.evalJs(`(() => {
+    const cards = [...document.querySelectorAll('#poem-list .poem-card')];
+    const seq = cards.map(c => ({ r: Number(c.dataset.rank), likes: parseInt(c.querySelector('.cact-like-num').textContent, 10) || 0 }));
+    let nonInc = true, tiesOk = true;
+    for (let i = 1; i < seq.length; i++) {
+      if (seq[i].likes > seq[i - 1].likes) nonInc = false;
+      if (seq[i].likes === seq[i - 1].likes && seq[i].r < seq[i - 1].r) tiesOk = false;
+    }
+    return {
+      count: seq.length,
+      nonInc,
+      tiesOk,
+      topLikes: seq[0]?.likes || 0,
+      pressed: document.getElementById('like-rank-btn').getAttribute('aria-pressed'),
+      noticeVisible: !document.getElementById('like-rank-notice').hidden,
+      volDividers: document.querySelectorAll('.volume-divider').length
+    };
+  })()`);
+  check('点赞热榜 sorts all cards by likes desc (rank tie-break) with notice & no vol dividers',
+    lrState.count === 1000 && lrState.nonInc && lrState.tiesOk && lrState.topLikes >= 1 && lrState.pressed === 'true' && lrState.noticeVisible && lrState.volDividers === 0,
+    JSON.stringify(lrState));
+
+  await browser.evalJs(`document.getElementById('like-rank-exit').click()`);
+  await sleep(300);
+  const backToOrig = await browser.evalJs(`(() => {
+    const cards = [...document.querySelectorAll('#poem-list .poem-card')];
+    const inOrder = cards.every((c, i) => Number(c.dataset.rank) === i + 1);
+    return {
+      inOrder,
+      volDividers: document.querySelectorAll('.volume-divider').length,
+      pressed: document.getElementById('like-rank-btn').getAttribute('aria-pressed'),
+      noticeHidden: document.getElementById('like-rank-notice').hidden
+    };
+  })()`);
+  check('exiting 点赞热榜 restores exact original 1–1000 order', backToOrig.inOrder && backToOrig.volDividers === 10 && backToOrig.pressed === 'false' && backToOrig.noticeHidden, JSON.stringify(backToOrig));
+
+  // Unlike the two test likes to restore counts
+  await browser.evalJs(`(() => {
+    document.querySelector('#poem-list .poem-card[data-rank="800"] .cact-like').click();
+    document.querySelector('#poem-list .poem-card[data-rank="30"] .cact-like').click();
+  })()`);
+  await sleep(500);
+
+  if (socialApi) {
+    // Visit counter write + same-browser dedup on reload
+    const vGet0 = await (await fetch(apiBase + '/api/visit', { cache: 'no-store' })).json();
+    const vPost = await (await fetch(apiBase + '/api/visit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).json();
+    check('visit POST increments server counter by 1', vPost.ok && vPost.visits === vGet0.visits + 1, `${vGet0.visits} -> ${vPost.visits}`);
+
+    // Ensure browser's first-visit flag recorded, then two consecutive reloads add 0 extra visits
+    await browser.goto(BASE_URL.split('#')[0]);
+    await sleep(800);
+    const vBeforeReload = (await (await fetch(apiBase + '/api/visit', { cache: 'no-store' })).json()).visits;
+    await browser.goto(BASE_URL.split('#')[0]);
+    await sleep(800);
+    const vAfterReload = (await (await fetch(apiBase + '/api/visit', { cache: 'no-store' })).json()).visits;
+    const brandAfterReload = await browser.evalJs(`document.getElementById('brand-visit').textContent`);
+    check('returning visitor reload does not inflate visit count', vAfterReload === vBeforeReload, `${vBeforeReload} -> ${vAfterReload}`);
+    check('visit counter text matches live server visits', parseLikeNum(brandAfterReload) === vAfterReload, `${brandAfterReload} vs server ${vAfterReload}`);
+    await browser.evalJs(`window.scrollTo(0,0)`);
+  }
+
   // Persistence across file:// reload (start from clean unfiltered state)
   await browser.evalJs(`document.getElementById('reset-filters').click()`);
   await sleep(250);
@@ -448,8 +635,37 @@ try {
     viewInPanel: !!document.querySelector('#filters-panel .view-switch'),
     jumpInPanel: !!document.querySelector('#filters-panel .jump-box')
   }))()`);
-  check('mobile filter panel expands with view-switch and rank jump inside', mobFilterOpen.expanded && mobFilterOpen.viewInPanel && mobFilterOpen.jumpInPanel, JSON.stringify(mobFilterOpen));
+  const mobFilterOpenFull = await browser.evalJs(`(() => {
+    const b = document.getElementById('brand-visit');
+    const h = document.querySelector('.poem-card .cact-like');
+    return {
+      expanded: document.getElementById('filters-panel').offsetParent !== null,
+      viewInPanel: !!document.querySelector('#filters-panel .view-switch'),
+      jumpInPanel: !!document.querySelector('#filters-panel .jump-box'),
+      brandVisitVisible: b.offsetParent !== null && /^[\\d,]+\\s*人来过$/.test(b.textContent),
+      heartOnMobileCard: !!h && h.offsetParent !== null && h.nextElementSibling.classList.contains('cact-fav'),
+      likeRankInViewSlot: !!document.querySelector('#mobile-view-slot #like-rank-btn'),
+      likeRankBtnVisible: document.getElementById('like-rank-btn').offsetParent !== null
+    };
+  })()`);
+  check('mobile filter panel expands with view-switch, like-rank and rank jump inside',
+    mobFilterOpenFull.expanded && mobFilterOpenFull.viewInPanel && mobFilterOpenFull.jumpInPanel && mobFilterOpenFull.likeRankInViewSlot && mobFilterOpenFull.likeRankBtnVisible,
+    JSON.stringify(mobFilterOpenFull));
+  check('mobile visit counter & card heart beside bookmark visible', mobFilterOpenFull.brandVisitVisible && mobFilterOpenFull.heartOnMobileCard, JSON.stringify({ visit: mobFilterOpenFull.brandVisitVisible, heart: mobFilterOpenFull.heartOnMobileCard }));
   await browser.evalJs(`document.getElementById('toolbar-filter-toggle').click()`);
+
+  // Mobile like-rank activation collapses panel and can be exited via notice link
+  await browser.evalJs(`document.getElementById('toolbar-filter-toggle').click()`);
+  await sleep(100);
+  await browser.evalJs(`document.getElementById('like-rank-btn').click()`);
+  await sleep(300);
+  const mobLR = await browser.evalJs(`(() => ({
+    noticeShown: !document.getElementById('like-rank-notice').hidden,
+    panelCollapsed: document.getElementById('toolbar').classList.contains('filters-collapsed')
+  }))()`);
+  check('mobile 点赞热榜 activates, collapses panel and shows notice', mobLR.noticeShown && mobLR.panelCollapsed, JSON.stringify(mobLR));
+  await browser.evalJs(`document.getElementById('like-rank-exit').click()`);
+  await sleep(200);
 
   // Scroll deep into list: toolbar must scroll away (not sticky over poems)
   await browser.evalJs(`window.scrollTo({ top: document.getElementById('toolbar').getBoundingClientRect().top + window.scrollY + 1200, behavior: 'instant' })`);
@@ -467,9 +683,10 @@ try {
   const deskRestored = await browser.evalJs(`(() => ({
     inToolbar: !!document.querySelector('#toolbar-row-main, .toolbar-row-main') && !!document.querySelector('.toolbar-row-main > .search-wrap #search-input'),
     btnHidden: document.getElementById('bar-search-btn').offsetParent === null,
-    popHidden: document.getElementById('search-popover').hidden
+    popHidden: document.getElementById('search-popover').hidden,
+    likeRankInToolbar: document.querySelector('.toolbar-row-main > .view-switch')?.nextElementSibling?.id === 'like-rank-btn'
   }))()`);
-  check('resizing back to desktop restores inline search bar', deskRestored.inToolbar && deskRestored.btnHidden && deskRestored.popHidden, JSON.stringify(deskRestored));
+  check('resizing back to desktop restores inline search bar & like-rank button', deskRestored.inToolbar && deskRestored.btnHidden && deskRestored.popHidden && deskRestored.likeRankInToolbar, JSON.stringify(deskRestored));
   check('no uncaught page JS exceptions', browser.pageErrors.length === 0, browser.pageErrors.slice(0, 3).join(' | '));
   check('no console.error logs', browser.consoleErrors.length === 0, browser.consoleErrors.slice(0, 3).join(' | '));
 

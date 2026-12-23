@@ -23,9 +23,66 @@ const MIME = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
+// 局域网分享模式下同样支持点赞与到访人数（保存在本机 .lan-social.json，不对外上传）
+const SOCIAL_FILE = path.join(ROOT, '.lan-social.json');
+function loadLanSocial() {
+  try {
+    const j = JSON.parse(fs.readFileSync(SOCIAL_FILE, 'utf8'));
+    return { visits: Number(j.visits) || 0, likes: (j.likes && typeof j.likes === 'object') ? j.likes : {} };
+  } catch (e) {
+    return { visits: 0, likes: {} };
+  }
+}
+function saveLanSocial(data) {
+  try {
+    const tmp = SOCIAL_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(data), 'utf8');
+    fs.renameSync(tmp, SOCIAL_FILE);
+  } catch (e) { /* 写盘失败时保留内存计数 */ }
+}
+function sendJson(res, data, status = 200) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(data));
+}
+
 const server = http.createServer((req, res) => {
   try {
     const urlPath = decodeURIComponent((req.url || '/').split('?')[0].split('#')[0]);
+    const method = (req.method || 'GET').toUpperCase();
+
+    if (urlPath.startsWith('/api/')) {
+      let raw = '';
+      req.on('data', chunk => {
+        raw += chunk;
+        if (raw.length > 8192) { raw = ''; req.destroy(); }
+      });
+      req.on('end', () => {
+        const social = loadLanSocial();
+        if (urlPath === '/api/stats' && (method === 'GET' || method === 'HEAD')) {
+          sendJson(res, { ok: true, visits: social.visits, likes: social.likes });
+        } else if (urlPath === '/api/visit' && (method === 'GET' || method === 'POST')) {
+          if (method === 'POST') { social.visits += 1; saveLanSocial(social); }
+          sendJson(res, { ok: true, visits: social.visits });
+        } else if (urlPath === '/api/like' && method === 'POST') {
+          let body = {};
+          try { body = JSON.parse(raw || '{}'); } catch (e) {}
+          const rank = Number(body.rank);
+          const delta = Number(body.delta);
+          if (!Number.isInteger(rank) || rank < 1 || rank > 1000 || !Number.isInteger(delta) || delta === 0 || Math.abs(delta) > 10) {
+            sendJson(res, { ok: false, error: 'bad_request' }, 400);
+            return;
+          }
+          const cur = Math.max(0, (Number(social.likes[rank]) || 0) + delta);
+          social.likes[rank] = cur;
+          saveLanSocial(social);
+          sendJson(res, { ok: true, rank, likes: cur });
+        } else {
+          sendJson(res, { ok: false, error: 'not_found' }, 404);
+        }
+      });
+      return;
+    }
+
     const rel = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
     const fullPath = path.resolve(ROOT, rel);
 
